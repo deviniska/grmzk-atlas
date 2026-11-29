@@ -408,6 +408,29 @@ def g37():  # Future SpaceShip: a rusting truck box waiting to become a spaceshi
     return ['<g transform="translate(-32,-50) scale(1.1)">'] + b + ['</g>']
 
 
+def g38():  # Copper Still: a perfume still crowned with bent copper pipes (Grasse)
+    b = []
+    # crown: a bundle of pipes rises from the neck and bends down like feelers
+    b.append(P('M288,226 C256,95 138,88 118,230'))
+    b.append(P('M352,226 C384,95 502,88 522,230'))
+    b.append(P('M304,222 C290,152 230,140 208,204', SW2))
+    b.append(P('M336,222 C350,148 428,138 452,198', SW2))
+    b.append(P('M320,222 C318,122 388,74 424,126'))
+    b.append(R(278, 226, 84, 26, 8, SW2))                        # neck flange
+    # body: a pear-shaped still with a riveted band
+    b.append(P('M262,448 C200,412 205,302 262,274 C276,250 364,250 378,274 C435,302 440,412 378,448 Z'))
+    b.append(P('M212,338 Q320,362 428,338', SW2))
+    b += [D(x, y, 6) for x, y in ((245, 352), (282, 358), (320, 360), (358, 358), (395, 352))]
+    # side vessels: hatch with bolts on the left, small bulb with a stub on the right
+    b.append(C(150, 372, 46))
+    b += [D(round(150 + 28 * math.cos(math.radians(a))), round(372 + 28 * math.sin(math.radians(a))), 6) for a in range(0, 360, 60)]
+    b.append(C(482, 352, 36)); b.append(L(518, 352, 540, 352, SW2))
+    # legs and plinth
+    b += [L(x0, 450, x1, 498, SW2) for x0, x1 in ((262, 252), (320, 320), (378, 388))]
+    b.append(R(182, 498, 276, 36, 4))
+    return b
+
+
 OBJECTS = {
     2: ('#6b3fa0', WHITE, g2),
     3: ('#d8cbc3', DARK, g3),
@@ -445,6 +468,7 @@ OBJECTS = {
     35: ('#2a7fd0', WHITE, g35),
     36: ('#d4622a', WHITE, g36),
     37: ('#6f8a62', WHITE, g37),
+    38: ('#b87333', WHITE, g38),
 }
 
 if __name__ == '__main__':
