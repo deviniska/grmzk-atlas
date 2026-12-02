@@ -5,14 +5,15 @@
  * GET  <web app URL>?lang=ru  -> the same in Russian (lang=lv: Latvian); an empty "(RU)" / "(LV)" cell falls back to English
  * GET  <web app URL>?fresh=1  -> rebuilt right now (skips the 10-minute cache); combine with lang: ?lang=ru&fresh=1
  *      Each object also carries the Resonance layer: "resonance" (Resonance (EN/RU/LV) columns) and "index" (Grmzk index, 0–100)
- *      The English answer also carries "site": the texts of grmzk.com from the Site tab (title, kicker, intro, description)
+ *      Each answer also carries "site": the texts of grmzk.com from the Site tab (title, kicker, intro, description)
+ *      in the language asked for; an empty RU / LV cell falls back to EN
  * POST <web app URL>          -> a report from the site form: a new row on the Reports tab + an email to you
  */
 
 const PHOTO_FOLDER_ID = '1Om3EK8dLYEFPhzGGgHCstC89rmY2uwyO'; // Google Drive: GRMZK Atlas photos
 const ATLAS_SHEET = 'Atlas';
 const REPORTS_SHEET = 'Reports';
-const SITE_SHEET = 'Site';   // two columns: Key | Text; keys: title, kicker, intro, description
+const SITE_SHEET = 'Site';   // columns: Key | EN | RU | LV | Note; keys: title, kicker, intro, description
 const CACHE_SECONDS = 600;
 
 const LANGS = ['en', 'lv', 'ru'];
@@ -37,7 +38,7 @@ function doGet(e) {
   let json = fresh ? null : cache.get('atlas_' + lang);
   if (!json) {
     const answer = { updated: new Date().toISOString(), lang: lang, objects: buildObjects_(lang) };
-    if (lang === 'en') answer.site = readSite_();
+    answer.site = readSite_(lang);
     json = JSON.stringify(answer);
     // the cache holds at most 100 KB per value; a bigger answer is simply not cached
     try { if (json.length < 95000) cache.put('atlas_' + lang, json, CACHE_SECONDS); } catch (err) {}
@@ -45,15 +46,22 @@ function doGet(e) {
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Site tab -> { title, kicker, intro, description }. No tab or an empty cell: the page keeps its own text.
-function readSite_() {
+// Site tab -> { title, kicker, intro, description } in one language.
+// The language columns are found by their headers (EN, RU, LV); an empty RU / LV cell falls back to EN.
+// No tab or an empty cell everywhere: the page keeps its own text.
+function readSite_(lang) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SITE_SHEET);
   if (!sheet) return null;
+  const rows = sheet.getDataRange().getValues();
+  const head = rows[0].map(function (h) { return String(h || '').trim().toUpperCase(); });
+  const en = head.indexOf('EN') >= 0 ? head.indexOf('EN') : 1;
+  const own = head.indexOf(String(lang || 'en').toUpperCase());
   const site = {};
-  sheet.getDataRange().getValues().forEach(function (r) {
+  rows.slice(1).forEach(function (r) {
     const key = String(r[0] || '').trim().toLowerCase();
-    const text = String(r[1] || '').trim();
-    if (['title', 'kicker', 'intro', 'description'].indexOf(key) >= 0 && text) site[key] = text;
+    if (['title', 'kicker', 'intro', 'description'].indexOf(key) < 0) return;
+    const text = String((own >= 0 && r[own]) || r[en] || '').trim();
+    if (text) site[key] = text;
   });
   return site;
 }
