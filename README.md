@@ -7,14 +7,14 @@ Live on deviniska.com/grmzk-atlas, embedded from this page with `?embed`, and on
 
 ## grmzk.com
 
-Without `?embed` the page stands on its own: English only (no language switch, `?lang=` is ignored),
+Without `?embed` the page stands on its own in three languages (`grmzk.com`, `?lang=ru`, `?lang=lv`; the round switch stays on grmzk.com);
 the first screen (title, controls, map, report button) is exactly one window high, the intro follows under the map
 as wide as the map, then a small link to deviniska.com.
 The title, the small line under it, the intro and the meta description come from the **Site** tab of the sheet
-(two columns: `Key` · `Text`; keys `title`, `kicker`, `intro`, `description`; each line of `intro` is a paragraph).
-The web app sends them with the English answer as `site`; an empty cell or a missing tab keeps the text built into the page.
+(columns `Key` · `EN` · `RU` · `LV` · `Note`; keys `title`, `kicker`, `intro`, `description`; each line of `intro` is a paragraph).
+The web app sends them as `site` in the language asked for; an empty RU / LV cell falls back to EN, an empty EN cell or a missing tab keeps the text built into the page.
 Changes show within 10 minutes (the web app cache); `<web app URL>?fresh=1` shows them at once.
-Inside deviniska.com (`?embed`) the title and intro stay hidden and the three languages work as before.
+Inside deviniska.com (`?embed`) the title and intro stay hidden; the round switch leads to the deviniska.com page of that language.
 
 ## How it works
 
@@ -47,14 +47,14 @@ Interface texts live in the `I18N` dictionary in `src/template.html`.
 Object texts come from the Atlas tab: columns `Name (RU)`, `Place (RU)`, `Location (RU)`, `Author (RU)`, `Size (RU)`, `Description (RU)` and the same with `(LV)`; an empty cell falls back to English.
 On deviniska.com each language has its own page with the same embed code plus `&lang=..`; once those pages exist, set `PAGES_READY = true` so the round switch leads to them.
 
-## Archive and Resonance
+## Passport and Resonance
 
-The map opens in **Archive**: neutral marks, the factual description (`Description`, `Description (RU)`, `Description (LV)`), author and size.
+The map opens in **Passport** (Паспорт, Pase; called Archive before December 2026; inside the code it is still `archive`): neutral marks, the factual description (`Description`, `Description (RU)`, `Description (LV)`), author and size.
 The switch in the row above the map (left of the legend, with the language circle on the right) turns on **Resonance** after a short calibration: states and their legend,
 one dashed thread through every awakened object (links taken shortest first, at most two per object, no closed loops,
 no distance limit, so it crosses oceans; computed once on real distances and drawn between the marks of the current zoom) and slow waves (awakened: round, 7 s; reborn: square, 8 s; fading: one faint dotted wave, 12 s; sleeping: none).
 The card then shows the researchers' text from `Resonance (EN)`, `Resonance (RU)`, `Resonance (LV)`.
-An empty Resonance cell falls back to English, then to the archive text.
+An empty Resonance cell falls back to English, then to the passport text.
 
 ## Sheet layout (Atlas tab)
 

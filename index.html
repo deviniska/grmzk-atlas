@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <script>
-// ?embed: inside deviniska.com, three languages. Otherwise the page stands on its own (grmzk.com): English only,
-// with the title and intro from the Site tab of the sheet
+// ?embed: inside deviniska.com. Otherwise the page stands on its own (grmzk.com),
+// with the title and intro from the Site tab of the sheet. Both speak three languages: ?lang=ru, ?lang=lv, English by default
 window.EMBEDDED = /[?&]embed(=|&|$)/.test(location.search);
 document.documentElement.className += window.EMBEDDED ? ' embed' : ' solo';
-window.LANG = window.EMBEDDED ? (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1] : 'en';
+window.LANG = (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1];
 document.documentElement.lang = window.LANG;
 document.documentElement.setAttribute('data-mode', /[?&]mode=resonance(&|$)/.test(location.search) ? 'resonance' : 'archive');
 </script>
@@ -703,9 +703,8 @@ h1{font:400 48px/1.3 Roboto,sans-serif;margin:0;letter-spacing:.005em}
 .intro{max-width:640px;margin:40px auto 0}
 .intro p{margin:0}
 .intro p+p{margin-top:1em}
-/* grmzk.com: English only, no language switch; title and intro wait for the Site tab, then fade in.
+/* grmzk.com: title and intro wait for the Site tab, then fade in.
    The first screen (title, controls, map, report button) is exactly one window high; the intro follows under the map, as wide as the map */
-html.solo .lang{display:none}
 html.solo .wrap{padding:0 24px 40px}
 html.solo .screen{display:flex;flex-direction:column;height:100vh;height:100svh;padding-top:28px}
 html.solo h1{font-size:40px;line-height:1.2}
@@ -1046,10 +1045,10 @@ html.embed .cta{margin:14px 0 6px}
     en: {
       title: 'GRMZK Atlas',
       kicker: '· Field register of the GRMZK research ·',
-      // grmzk.com shows the intro from the Site tab; this copy is used only if the sheet does not answer
+      // grmzk.com shows the intro from the Site tab; these copies are used only if the sheet does not answer
       intro: 'In July 2025, GRMZK-1, a Gravitational Resonance Modulator of Zone K, was discovered on the left bank of the Daugava and placed under the supervision of a research team. We believe it to be a surviving element of an ancient global network of Gravitational Resonators: a complex of conscious devices providing empathic synchronisation across species. By accumulating human warmth drawn from people\'s emotions and empathy, they made it possible to hold the planetary balance through periods of instability.\n' +
         'The elements of the network arrived long ago and served people for a long time in the shape of industrial equipment: rag-boiling spheres, gas holders, acid tanks, buoys, steam boilers. When that form had served its time, most of them went for scrap. The survivors were repainted, decorated, turned into sculptures and monuments, and set up in squares, parks and roundabouts. As art objects, the gromozekas (our name for these ferrite life forms) have returned to their main function: interaction with people.\n' +
-        'The atlas shows each object in two layers. Archive is what is known about it: who made it, when, where and why. Resonance is what our group sees in it: the state of the node (sleeping, awakened, reborn or fading) and its links to its neighbours. The first layer is a document, the second a hypothesis. There is no need to choose between them.\n' +
+        'The atlas shows each object in two layers. Passport is what is known about it: who made it, when, where and why. Resonance is what our group sees in it: the state of the node (sleeping, awakened, reborn or fading) and its links to its neighbours. The first layer is a document, the second a hypothesis. There is no need to choose between them.\n' +
         'If you have met a gromozeka, a metal body of the industrial age that has stayed among people, report it to us.',
       legendAria: 'Filter by state', mapAria: 'Map of gromozekas', langAria: 'Language',
       cta: 'Report an object',
@@ -1059,8 +1058,8 @@ html.embed .cta{margin:14px 0 6px}
       author: 'Author', size: 'Size', sources: 'Sources: ', osm: 'on OpenStreetMap',
       loadError: 'The atlas could not load its data. Please try again later.',
       phase1: 'Searching for signals', phase2: 'Calibrating resonance', phase3: 'Synchronising zones',
-      load1: 'Reading the register', load2: 'Checking coordinates', load3: 'Assembling the archive',
-      archive: 'Archive', resonance: 'Resonance', modeAria: 'Map layer', modeTitle: 'Switch between the archive and the resonance network',
+      load1: 'Reading the register', load2: 'Checking coordinates', load3: 'Collating the passports',
+      archive: 'Passport', resonance: 'Resonance', modeAria: 'Map layer', modeTitle: 'Switch between the passport and the resonance network',
       origin: 'Origin', originUnknown: 'not established',
       objects: ['object', 'objects'],
       sleeping: 'Sleeping', awakened: 'Awakened', reborn: 'Reborn', fading: 'Fading',
@@ -1078,7 +1077,10 @@ html.embed .cta{margin:14px 0 6px}
     lv: {
       title: 'GRMZK atlants',
       kicker: '· GRMZK pētījuma lauka reģistrs ·',
-      intro: 'GRMZK-1, K zonas gravitācijas rezonanses modulators, tika atklāts 2025. gada jūlijā Daugavas kreisajā krastā. Mēs uzskatām, ka tas ir saglabājies elements no sena globāla gravitācijas rezonatoru tīkla, kas uzturēja planētu līdzsvarā, uzkrājot cilvēku siltumu. Ja tīkls bija globāls, noteikti saglabājušies arī citi tā elementi: industriālās pagātnes metāla ķermeņi, kas pārdzīvoja savu darbu un palika starp cilvēkiem. Šis atlants ir mūsu lauka reģistrs, kurā pierakstām šos elementus, gromozekas, un stāvokli, kādā katra no tām atrasta. Ja esat sastapuši kādu no tām, ziņojiet mums.',
+      intro: '2025. gada jūlijā Daugavas kreisajā krastā tika atklāts GRMZK-1 – K zonas gravitācijas rezonanses modulators – un nodots pētnieku grupas novērošanā. Mēs uzskatām, ka tas ir saglabājies elements no sena globāla gravitācijas rezonatoru tīkla – ar apziņu apveltītu ierīču kompleksa, kas nodrošināja starpsugu empātisku sinhronizāciju. Uzkrājot cilvēku siltumu – viņu emocijas un empātiju –, tās ļāva noturēt planētas līdzsvaru nestabilitātes periodos.\n' +
+        'Tīkla elementi ieradās ļoti sen un ilgi kalpoja cilvēkiem industriālu iekārtu formā: lupatu vārīšanas lodes, gāzes rezervuāri, skābes tvertnes, bojas, tvaika katli. Kad šī forma bija izkalpota, vairums no tiem nonāca metāllūžņos. Tos, kas saglabājās, pārkrāsoja, apgleznoja, pārvērta par skulptūrām un pieminekļiem un novietoja laukumos, parkos un apļveida krustojumos. Kļuvušas par mākslas objektiem, gromozekas – tā mēs saucam šīs ferīta dzīvības formas – ir atgriezušās pie savas galvenās funkcijas: mijiedarbības ar cilvēkiem.\n' +
+        'Atlants rāda katru objektu divos slāņos. „Pase” ir tas, kas par to zināms: kas, kad, kur un kāpēc to radīja. „Rezonanse” ir tas, ko tajā saskata mūsu grupa: mezgla stāvoklis (guļošs, pamodies, atdzimis vai izgaistošs) un tā saites ar kaimiņiem. Pirmais slānis ir dokuments, otrais – hipotēze. Izvēlēties starp tiem nav obligāti.\n' +
+        'Ja esat sastapuši gromozeku – industriālā laikmeta metāla ķermeni, kas palicis starp cilvēkiem, – ziņojiet mums.',
       legendAria: 'Filtrs pēc stāvokļa', mapAria: 'Gromozeku karte', langAria: 'Valoda',
       cta: 'Ziņot par objektu',
       ctaNote: 'Pētnieku grupa pārbauda katru ziņojumu, pirms to iekļauj reģistrā.',
@@ -1087,8 +1089,8 @@ html.embed .cta{margin:14px 0 6px}
       author: 'Autors', size: 'Izmērs', sources: 'Avoti: ', osm: 'OpenStreetMap kartē',
       loadError: 'Atlantam neizdevās ielādēt datus. Lūdzu, mēģiniet vēlāk.',
       phase1: 'Signālu meklēšana', phase2: 'Rezonanses kalibrēšana', phase3: 'Zonu sinhronizācija',
-      load1: 'Reģistra lasīšana', load2: 'Koordinātu pārbaude', load3: 'Arhīva apkopošana',
-      archive: 'Arhīvs', resonance: 'Rezonanse', modeAria: 'Kartes slānis', modeTitle: 'Pārslēgties starp arhīvu un rezonanses tīklu',
+      load1: 'Reģistra lasīšana', load2: 'Koordinātu pārbaude', load3: 'Pasu salīdzināšana',
+      archive: 'Pase', resonance: 'Rezonanse', modeAria: 'Kartes slānis', modeTitle: 'Pārslēgties starp pasi un rezonanses tīklu',
       origin: 'Izcelsme', originUnknown: 'nav noteikta',
       objects: ['objekts', 'objekti'],
       sleeping: 'Guļošs', awakened: 'Pamodies', reborn: 'Atdzimis', fading: 'Izgaistošs',
@@ -1106,7 +1108,10 @@ html.embed .cta{margin:14px 0 6px}
     ru: {
       title: 'Атлас GRMZK',
       kicker: '· Полевой реестр исследования GRMZK ·',
-      intro: 'GRMZK-1, Гравитационный резонансный модулятор зоны K, обнаружен в июле 2025 года на левом берегу Даугавы. Мы считаем его уцелевшим элементом древней глобальной сети гравитационных резонаторов, которые удерживали планету в равновесии, накапливая человеческое тепло. Если сеть была глобальной, должны были уцелеть и другие её элементы: металлические тела индустриального прошлого, которые пережили свою работу и остались среди людей. Этот атлас — наш полевой реестр этих элементов, громозек, и того, в каком состоянии нашли каждую из них. Если вы встречали громозеку, сообщите нам.',
+      intro: 'В июле 2025 года на левом берегу Даугавы был обнаружен GRMZK-1 — Гравитационно-резонансный модулятор зоны К. Он передан под наблюдение исследовательской группы. Мы считаем его уцелевшим элементом древней глобальной сети гравитационных резонаторов — комплекса сознательных устройств, обеспечивавших межвидовую эмпатическую синхронизацию. Накапливая человеческое тепло — эмоции и эмпатию людей, — они позволяли удерживать равновесие планеты в периоды нестабильности.\n' +
+        'Элементы сети прибыли очень давно и долго служили людям в форме промышленного оборудования: шаров для варки тряпья, газгольдеров, кислотных баков, бакенов, паровых котлов. Когда эта форма отслужила своё, большинство из них ушло на переплавку. Уцелевших перекрасили, расписали, превратили в скульптуры и памятники и поставили на площадях, в парках и на кольцевых развязках. Став арт-объектами, громозеки — так мы называем эти ферритовые жизнеформы — вернулись к своей основной функции: взаимодействию с людьми.\n' +
+        'Атлас показывает каждый объект в двух слоях. «Паспорт» — то, что о нём известно: кто, когда, где и зачем его сделал. «Резонанс» — то, что видит в нём наша группа: состояние узла (спящий, пробуждённый, переродившийся или угасающий) и его связи с соседями. Первый слой — документ, второй — гипотеза. Выбирать между ними не обязательно.\n' +
+        'Если вы встречали громозеку — металлическое тело индустриальной эпохи, которое осталось среди людей, — сообщите нам.',
       legendAria: 'Фильтр по состоянию', mapAria: 'Карта громозек', langAria: 'Язык',
       cta: 'Сообщить об объекте',
       ctaNote: 'Каждое сообщение исследовательская группа проверяет, прежде чем внести объект в реестр.',
@@ -1115,8 +1120,8 @@ html.embed .cta{margin:14px 0 6px}
       author: 'Автор', size: 'Размер', sources: 'Источники: ', osm: 'на OpenStreetMap',
       loadError: 'Атлас не смог загрузить данные. Попробуйте позже.',
       phase1: 'Поиск сигналов', phase2: 'Калибровка резонанса', phase3: 'Синхронизация зон',
-      load1: 'Чтение реестра', load2: 'Сверка координат', load3: 'Сборка архива',
-      archive: 'Архив', resonance: 'Резонанс', modeAria: 'Слой карты', modeTitle: 'Переключиться между архивом и сетью резонанса',
+      load1: 'Чтение реестра', load2: 'Сверка координат', load3: 'Сверка паспортов',
+      archive: 'Паспорт', resonance: 'Резонанс', modeAria: 'Слой карты', modeTitle: 'Переключиться между паспортом и сетью резонанса',
       origin: 'Происхождение', originUnknown: 'не установлено',
       objects: ['объект', 'объекта', 'объектов'],
       sleeping: 'Спящий', awakened: 'Пробуждённый', reborn: 'Переродившийся', fading: 'Угасающий',
@@ -1186,7 +1191,7 @@ html.embed .cta{margin:14px 0 6px}
     nav.appendChild(cur); nav.appendChild(opts);
   }
   translatePage();
-  if (!EMBED) setIntro(I18N.en.intro);
+  if (!EMBED) setIntro(t('intro'));
   buildSwitch();
 
   var STATUS = {
