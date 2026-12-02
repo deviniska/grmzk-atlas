@@ -703,8 +703,16 @@ h1{font:400 48px/1.3 Roboto,sans-serif;margin:0;letter-spacing:.005em}
 .intro{max-width:640px;margin:40px auto 0}
 .intro p{margin:0}
 .intro p+p{margin-top:1em}
-/* grmzk.com: English only, no language switch; title and intro wait for the Site tab, then fade in */
+/* grmzk.com: English only, no language switch; title and intro wait for the Site tab, then fade in.
+   The first screen (title, controls, map, report button) is exactly one window high; the intro follows under the map, as wide as the map */
 html.solo .lang{display:none}
+html.solo .wrap{padding:0 24px 40px}
+html.solo .screen{display:flex;flex-direction:column;height:100vh;height:100svh;padding-top:28px}
+html.solo h1{font-size:40px;line-height:1.2}
+html.solo .controls{margin:20px 0 12px}
+html.solo #map{flex:1;height:auto;min-height:320px}
+html.solo .cta{margin:16px 0 18px}
+html.solo .intro{max-width:none;margin:32px 0 0}
 html.solo header,html.solo .intro{transition:opacity .4s}
 html.solo:not(.texts) header,html.solo:not(.texts) .intro{opacity:0}
 .foot{margin-top:48px;text-align:center;font-size:12px;line-height:16px;letter-spacing:.04em}
@@ -887,6 +895,7 @@ form .btn{margin-top:16px}
 
 /* embedded on deviniska.com: no title or intro, the map fills the frame */
 html.embed .wrap{max-width:none;padding:0;display:flex;flex-direction:column;height:100vh}
+html.embed .screen{flex:1;min-height:0;display:flex;flex-direction:column}
 html.embed header,html.embed .intro{display:none}
 html.embed .controls{margin:4px 4px 12px}
 html.embed #map{flex:1;height:auto;min-height:300px}
@@ -901,6 +910,13 @@ html.embed .cta{margin:14px 0 6px}
   .controls .lang{grid-area:lang}
   .controls .legend{grid-area:legend;gap:10px 20px}
   #map{height:66vh}
+  html.solo .wrap{padding:0 16px 32px}
+  html.solo .screen{padding-top:20px}
+  html.solo h1{font-size:30px}
+  html.solo .controls{margin:14px 0 10px}
+  html.solo #map{min-height:260px}
+  html.solo .cta{margin:12px 0 14px}
+  html.solo .intro{margin-top:24px}
   .overlay{padding:0;align-items:stretch}
   .sheet{max-width:none;max-height:none;height:100%}
   form{padding:18px 18px 22px}
@@ -909,27 +925,29 @@ html.embed .cta{margin:14px 0 6px}
 </head>
 <body>
 <main class="wrap">
-  <header>
-    <h1 data-t="title">GRMZK Atlas</h1>
-    <div class="kicker" data-t="kicker">· Field register of the GRMZK research ·</div>
-  </header>
+  <!-- the first screen: title, controls, map and the report button fit the window without scrolling -->
+  <div class="screen">
+    <header>
+      <h1 data-t="title">GRMZK Atlas</h1>
+      <div class="kicker" data-t="kicker">· Field register of the GRMZK research ·</div>
+    </header>
 
-  <section class="intro">
-    <p data-t="intro">GRMZK-1, a Gravitational Resonance Modulator of Zone K, was discovered in July 2025 on the left bank of the Daugava. We believe it to be a surviving element of an ancient global network of Gravitational Resonators that held the planet in balance by accumulating human warmth. If the network was global, other elements must have survived: metal bodies of the industrial past that outlived their work and stayed among people. This atlas is our field register of those elements, the gromozekas, and of the state in which each one was found. If you have met one, report it to us.</p>
-  </section>
+    <div class="controls">
+      <div class="mode-slot" id="mode-slot"></div>
+      <ul class="legend" id="legend" aria-label="Filter by state" data-t-aria="legendAria"></ul>
+      <nav class="lang" id="lang"></nav>
+    </div>
 
-  <div class="controls">
-    <div class="mode-slot" id="mode-slot"></div>
-    <ul class="legend" id="legend" aria-label="Filter by state" data-t-aria="legendAria"></ul>
-    <nav class="lang" id="lang"></nav>
+    <div id="map" role="region" aria-label="Map of gromozekas" data-t-aria="mapAria"></div>
+
+    <div class="cta">
+      <button class="btn" id="report-open" type="button" data-t="cta">Report an object</button>
+      <small data-t="ctaNote">Every report is checked by the research group before it enters the register.</small>
+    </div>
   </div>
 
-  <div id="map" role="region" aria-label="Map of gromozekas" data-t-aria="mapAria"></div>
-
-  <div class="cta">
-    <button class="btn" id="report-open" type="button" data-t="cta">Report an object</button>
-    <small data-t="ctaNote">Every report is checked by the research group before it enters the register.</small>
-  </div>
+  <!-- under the map, as wide as the map; filled from the Site tab (grmzk.com only) -->
+  <section class="intro" id="intro"></section>
 
   <footer class="foot"><a href="https://deviniska.com">deviniska.com</a></footer>
 </main>
@@ -1028,7 +1046,11 @@ html.embed .cta{margin:14px 0 6px}
     en: {
       title: 'GRMZK Atlas',
       kicker: '· Field register of the GRMZK research ·',
-      intro: 'GRMZK-1, a Gravitational Resonance Modulator of Zone K, was discovered in July 2025 on the left bank of the Daugava. We believe it to be a surviving element of an ancient global network of Gravitational Resonators that held the planet in balance by accumulating human warmth. If the network was global, other elements must have survived: metal bodies of the industrial past that outlived their work and stayed among people. This atlas is our field register of those elements, the gromozekas, and of the state in which each one was found. If you have met one, report it to us.',
+      // grmzk.com shows the intro from the Site tab; this copy is used only if the sheet does not answer
+      intro: 'In July 2025, GRMZK-1, a Gravitational Resonance Modulator of Zone K, was discovered on the left bank of the Daugava and placed under the supervision of a research team. We believe it to be a surviving element of an ancient global network of Gravitational Resonators: a complex of conscious devices providing empathic synchronisation across species. By accumulating human warmth drawn from people\'s emotions and empathy, they made it possible to hold the planetary balance through periods of instability.\n' +
+        'The elements of the network arrived long ago and served people for a long time in the shape of industrial equipment: rag-boiling spheres, gas holders, acid tanks, buoys, steam boilers. When that form had served its time, most of them went for scrap. The survivors were repainted, decorated, turned into sculptures and monuments, and set up in squares, parks and roundabouts. As art objects, the gromozekas (our name for these ferrite life forms) have returned to their main function: interaction with people.\n' +
+        'The atlas shows each object in two layers. Archive is what is known about it: who made it, when, where and why. Resonance is what our group sees in it: the state of the node (sleeping, awakened, reborn or fading) and its links to its neighbours. The first layer is a document, the second a hypothesis. There is no need to choose between them.\n' +
+        'If you have met a gromozeka, a metal body of the industrial age that has stayed among people, report it to us.',
       legendAria: 'Filter by state', mapAria: 'Map of gromozekas', langAria: 'Language',
       cta: 'Report an object',
       ctaNote: 'Every report is checked by the research group before it enters the register.',
@@ -1164,6 +1186,7 @@ html.embed .cta{margin:14px 0 6px}
     nav.appendChild(cur); nav.appendChild(opts);
   }
   translatePage();
+  if (!EMBED) setIntro(I18N.en.intro);
   buildSwitch();
 
   var STATUS = {
@@ -1677,15 +1700,17 @@ html.embed .cta{margin:14px 0 6px}
     if (EMBED || !s) return;
     if (s.title) { document.querySelector('header h1').textContent = s.title; document.title = s.title; }
     if (s.kicker) document.querySelector('header .kicker').textContent = s.kicker;
-    if (s.intro) {
-      var box = document.querySelector('.intro');
-      box.textContent = '';
-      String(s.intro).split(/\n\s*\n/).forEach(function(par){
-        par = par.trim(); if (!par) return;
-        var p = document.createElement('p'); p.textContent = par; box.appendChild(p);
-      });
-    }
+    if (s.intro) setIntro(s.intro);
     if (s.description) { var m = document.querySelector('meta[name="description"]'); if (m) m.content = s.description; }
+  }
+  // every line of the cell is a paragraph (Ctrl+Enter in the sheet starts a new one)
+  function setIntro(text){
+    var box = document.getElementById('intro');
+    box.textContent = '';
+    String(text).split(/\n+/).forEach(function(par){
+      par = par.trim(); if (!par) return;
+      var p = document.createElement('p'); p.textContent = par; box.appendChild(p);
+    });
   }
   setTimeout(showTexts, 4000); // a slow or failed answer must not leave the page without a title
 

@@ -8,9 +8,10 @@ Live on deviniska.com/grmzk-atlas, embedded from this page with `?embed`, and on
 ## grmzk.com
 
 Without `?embed` the page stands on its own: English only (no language switch, `?lang=` is ignored),
-with the title, intro and a small link to deviniska.com at the bottom.
+the first screen (title, controls, map, report button) is exactly one window high, the intro follows under the map
+as wide as the map, then a small link to deviniska.com.
 The title, the small line under it, the intro and the meta description come from the **Site** tab of the sheet
-(two columns: `Key` · `Text`; keys `title`, `kicker`, `intro`, `description`; an empty line in `intro` starts a new paragraph).
+(two columns: `Key` · `Text`; keys `title`, `kicker`, `intro`, `description`; each line of `intro` is a paragraph).
 The web app sends them with the English answer as `site`; an empty cell or a missing tab keeps the text built into the page.
 Changes show within 10 minutes (the web app cache); `<web app URL>?fresh=1` shows them at once.
 Inside deviniska.com (`?embed`) the title and intro stay hidden and the three languages work as before.
