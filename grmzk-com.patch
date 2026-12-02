@@ -1,0 +1,246 @@
+diff --git a/README.md b/README.md
+index 0b92285..8935ee4 100644
+--- a/README.md
++++ b/README.md
+@@ -3,7 +3,17 @@
+ Field register of the GRMZK research: a map of gromozekas, metal bodies of the industrial past
+ that outlived their work and stayed among people.
+ 
+-Live on deviniska.com/grmzk-atlas, embedded from this page with `?embed`.
++Live on deviniska.com/grmzk-atlas, embedded from this page with `?embed`, and on its own at grmzk.com.
++
++## grmzk.com
++
++Without `?embed` the page stands on its own: English only (no language switch, `?lang=` is ignored),
++with the title, intro and a small link to deviniska.com at the bottom.
++The title, the small line under it, the intro and the meta description come from the **Site** tab of the sheet
++(two columns: `Key` · `Text`; keys `title`, `kicker`, `intro`, `description`; an empty line in `intro` starts a new paragraph).
++The web app sends them with the English answer as `site`; an empty cell or a missing tab keeps the text built into the page.
++Changes show within 10 minutes (the web app cache); `<web app URL>?fresh=1` shows them at once.
++Inside deviniska.com (`?embed`) the title and intro stay hidden and the three languages work as before.
+ 
+ ## How it works
+ 
+diff --git a/apps-script/Code.gs b/apps-script/Code.gs
+index 0bee16c..5ea5426 100644
+--- a/apps-script/Code.gs
++++ b/apps-script/Code.gs
+@@ -5,12 +5,14 @@
+  * GET  <web app URL>?lang=ru  -> the same in Russian (lang=lv: Latvian); an empty "(RU)" / "(LV)" cell falls back to English
+  * GET  <web app URL>?fresh=1  -> rebuilt right now (skips the 10-minute cache); combine with lang: ?lang=ru&fresh=1
+  *      Each object also carries the Resonance layer: "resonance" (Resonance (EN/RU/LV) columns) and "index" (Grmzk index, 0–100)
++ *      The English answer also carries "site": the texts of grmzk.com from the Site tab (title, kicker, intro, description)
+  * POST <web app URL>          -> a report from the site form: a new row on the Reports tab + an email to you
+  */
+ 
+ const PHOTO_FOLDER_ID = '1Om3EK8dLYEFPhzGGgHCstC89rmY2uwyO'; // Google Drive: GRMZK Atlas photos
+ const ATLAS_SHEET = 'Atlas';
+ const REPORTS_SHEET = 'Reports';
++const SITE_SHEET = 'Site';   // two columns: Key | Text; keys: title, kicker, intro, description
+ const CACHE_SECONDS = 600;
+ 
+ const LANGS = ['en', 'lv', 'ru'];
+@@ -34,13 +36,28 @@ function doGet(e) {
+   const cache = CacheService.getScriptCache();
+   let json = fresh ? null : cache.get('atlas_' + lang);
+   if (!json) {
+-    json = JSON.stringify({ updated: new Date().toISOString(), lang: lang, objects: buildObjects_(lang) });
++    const answer = { updated: new Date().toISOString(), lang: lang, objects: buildObjects_(lang) };
++    if (lang === 'en') answer.site = readSite_();
++    json = JSON.stringify(answer);
+     // the cache holds at most 100 KB per value; a bigger answer is simply not cached
+     try { if (json.length < 95000) cache.put('atlas_' + lang, json, CACHE_SECONDS); } catch (err) {}
+   }
+   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+ }
+ 
++// Site tab -> { title, kicker, intro, description }. No tab or an empty cell: the page keeps its own text.
++function readSite_() {
++  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SITE_SHEET);
++  if (!sheet) return null;
++  const site = {};
++  sheet.getDataRange().getValues().forEach(function (r) {
++    const key = String(r[0] || '').trim().toLowerCase();
++    const text = String(r[1] || '').trim();
++    if (['title', 'kicker', 'intro', 'description'].indexOf(key) >= 0 && text) site[key] = text;
++  });
++  return site;
++}
++
+ function buildObjects_(lang) {
+   lang = lang || 'en';
+   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ATLAS_SHEET);
+diff --git a/index.html b/index.html
+index 45aa954..9e1d9b0 100644
+--- a/index.html
++++ b/index.html
+@@ -9,8 +9,11 @@
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+ <script>
+-if (/[?&]embed(=|&|$)/.test(location.search)) document.documentElement.className += ' embed';
+-window.LANG = (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1];
++// ?embed: inside deviniska.com, three languages. Otherwise the page stands on its own (grmzk.com): English only,
++// with the title and intro from the Site tab of the sheet
++window.EMBEDDED = /[?&]embed(=|&|$)/.test(location.search);
++document.documentElement.className += window.EMBEDDED ? ' embed' : ' solo';
++window.LANG = window.EMBEDDED ? (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1] : 'en';
+ document.documentElement.lang = window.LANG;
+ document.documentElement.setAttribute('data-mode', /[?&]mode=resonance(&|$)/.test(location.search) ? 'resonance' : 'archive');
+ </script>
+@@ -699,6 +702,15 @@ h1{font:400 48px/1.3 Roboto,sans-serif;margin:0;letter-spacing:.005em}
+ .kicker{margin-top:6px;font-size:14px;line-height:18px;text-transform:uppercase;letter-spacing:.06em}
+ .intro{max-width:640px;margin:40px auto 0}
+ .intro p{margin:0}
++.intro p+p{margin-top:1em}
++/* grmzk.com: English only, no language switch; title and intro wait for the Site tab, then fade in */
++html.solo .lang{display:none}
++html.solo header,html.solo .intro{transition:opacity .4s}
++html.solo:not(.texts) header,html.solo:not(.texts) .intro{opacity:0}
++.foot{margin-top:48px;text-align:center;font-size:12px;line-height:16px;letter-spacing:.04em}
++.foot a{color:var(--soft);text-decoration:none}
++.foot a:hover,.foot a:focus-visible{color:var(--ink)}
++html.embed .foot{display:none}
+ 
+ /* legend */
+ /* one row above the map: layer switch, legend, language */
+@@ -918,6 +930,8 @@ html.embed .cta{margin:14px 0 6px}
+     <button class="btn" id="report-open" type="button" data-t="cta">Report an object</button>
+     <small data-t="ctaNote">Every report is checked by the research group before it enters the register.</small>
+   </div>
++
++  <footer class="foot"><a href="https://deviniska.com">deviniska.com</a></footer>
+ </main>
+ 
+ <div class="overlay for-card" id="card" hidden>
+@@ -1656,11 +1670,34 @@ html.embed .cta{margin:14px 0 6px}
+     return Math.atan2(g.y - best.y, g.x - best.x);
+   }
+ 
++  // ---- texts of grmzk.com: title, kicker and intro from the Site tab ----
++  // An empty cell keeps the text built into the page. The intro may have several paragraphs (an empty line between them).
++  function showTexts(){ document.documentElement.classList.add('texts'); }
++  function applySite(s){
++    if (EMBED || !s) return;
++    if (s.title) { document.querySelector('header h1').textContent = s.title; document.title = s.title; }
++    if (s.kicker) document.querySelector('header .kicker').textContent = s.kicker;
++    if (s.intro) {
++      var box = document.querySelector('.intro');
++      box.textContent = '';
++      String(s.intro).split(/\n\s*\n/).forEach(function(par){
++        par = par.trim(); if (!par) return;
++        var p = document.createElement('p'); p.textContent = par; box.appendChild(p);
++      });
++    }
++    if (s.description) { var m = document.querySelector('meta[name="description"]'); if (m) m.content = s.description; }
++  }
++  setTimeout(showTexts, 4000); // a slow or failed answer must not leave the page without a title
++
+   // ---- data ----
+   function load(){
+     if (DATA_URL) {
+-      return fetch(DATA_URL + (LANG !== 'en' ? '?lang=' + LANG : '')).then(function(r){ return r.json(); }).then(function(d){ return d.objects || d; });
++      return fetch(DATA_URL + (LANG !== 'en' ? '?lang=' + LANG : '')).then(function(r){ return r.json(); }).then(function(d){
++        applySite(d && d.site); showTexts();
++        return d.objects || d;
++      });
+     }
++    showTexts();
+     return Promise.resolve(window.EMBEDDED_DATA);
+   }
+ 
+@@ -1677,6 +1714,7 @@ html.embed .cta{margin:14px 0 6px}
+     calib.finish();
+     openFromHash();
+   }).catch(function(){
++    showTexts();
+     calib.abort();
+     document.getElementById('map').insertAdjacentHTML('beforeend','<p style="position:absolute;z-index:1000;left:16px;top:8px;color:#4A4A43">'+esc(t('loadError'))+'</p>');
+   });
+diff --git a/src/template.html b/src/template.html
+index 7a998c1..5c7ee76 100644
+--- a/src/template.html
++++ b/src/template.html
+@@ -9,8 +9,11 @@
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+ <script>
+-if (/[?&]embed(=|&|$)/.test(location.search)) document.documentElement.className += ' embed';
+-window.LANG = (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1];
++// ?embed: inside deviniska.com, three languages. Otherwise the page stands on its own (grmzk.com): English only,
++// with the title and intro from the Site tab of the sheet
++window.EMBEDDED = /[?&]embed(=|&|$)/.test(location.search);
++document.documentElement.className += window.EMBEDDED ? ' embed' : ' solo';
++window.LANG = window.EMBEDDED ? (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1] : 'en';
+ document.documentElement.lang = window.LANG;
+ document.documentElement.setAttribute('data-mode', /[?&]mode=resonance(&|$)/.test(location.search) ? 'resonance' : 'archive');
+ </script>
+@@ -38,6 +41,15 @@ h1{font:400 48px/1.3 Roboto,sans-serif;margin:0;letter-spacing:.005em}
+ .kicker{margin-top:6px;font-size:14px;line-height:18px;text-transform:uppercase;letter-spacing:.06em}
+ .intro{max-width:640px;margin:40px auto 0}
+ .intro p{margin:0}
++.intro p+p{margin-top:1em}
++/* grmzk.com: English only, no language switch; title and intro wait for the Site tab, then fade in */
++html.solo .lang{display:none}
++html.solo header,html.solo .intro{transition:opacity .4s}
++html.solo:not(.texts) header,html.solo:not(.texts) .intro{opacity:0}
++.foot{margin-top:48px;text-align:center;font-size:12px;line-height:16px;letter-spacing:.04em}
++.foot a{color:var(--soft);text-decoration:none}
++.foot a:hover,.foot a:focus-visible{color:var(--ink)}
++html.embed .foot{display:none}
+ 
+ /* legend */
+ /* one row above the map: layer switch, legend, language */
+@@ -257,6 +269,8 @@ html.embed .cta{margin:14px 0 6px}
+     <button class="btn" id="report-open" type="button" data-t="cta">Report an object</button>
+     <small data-t="ctaNote">Every report is checked by the research group before it enters the register.</small>
+   </div>
++
++  <footer class="foot"><a href="https://deviniska.com">deviniska.com</a></footer>
+ </main>
+ 
+ <div class="overlay for-card" id="card" hidden>
+@@ -979,11 +993,34 @@ html.embed .cta{margin:14px 0 6px}
+     return Math.atan2(g.y - best.y, g.x - best.x);
+   }
+ 
++  // ---- texts of grmzk.com: title, kicker and intro from the Site tab ----
++  // An empty cell keeps the text built into the page. The intro may have several paragraphs (an empty line between them).
++  function showTexts(){ document.documentElement.classList.add('texts'); }
++  function applySite(s){
++    if (EMBED || !s) return;
++    if (s.title) { document.querySelector('header h1').textContent = s.title; document.title = s.title; }
++    if (s.kicker) document.querySelector('header .kicker').textContent = s.kicker;
++    if (s.intro) {
++      var box = document.querySelector('.intro');
++      box.textContent = '';
++      String(s.intro).split(/\n\s*\n/).forEach(function(par){
++        par = par.trim(); if (!par) return;
++        var p = document.createElement('p'); p.textContent = par; box.appendChild(p);
++      });
++    }
++    if (s.description) { var m = document.querySelector('meta[name="description"]'); if (m) m.content = s.description; }
++  }
++  setTimeout(showTexts, 4000); // a slow or failed answer must not leave the page without a title
++
+   // ---- data ----
+   function load(){
+     if (DATA_URL) {
+-      return fetch(DATA_URL + (LANG !== 'en' ? '?lang=' + LANG : '')).then(function(r){ return r.json(); }).then(function(d){ return d.objects || d; });
++      return fetch(DATA_URL + (LANG !== 'en' ? '?lang=' + LANG : '')).then(function(r){ return r.json(); }).then(function(d){
++        applySite(d && d.site); showTexts();
++        return d.objects || d;
++      });
+     }
++    showTexts();
+     return Promise.resolve(window.EMBEDDED_DATA);
+   }
+ 
+@@ -1000,6 +1037,7 @@ html.embed .cta{margin:14px 0 6px}
+     calib.finish();
+     openFromHash();
+   }).catch(function(){
++    showTexts();
+     calib.abort();
+     document.getElementById('map').insertAdjacentHTML('beforeend','<p style="position:absolute;z-index:1000;left:16px;top:8px;color:#4A4A43">'+esc(t('loadError'))+'</p>');
+   });

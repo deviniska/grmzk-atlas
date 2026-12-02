@@ -9,8 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <script>
-if (/[?&]embed(=|&|$)/.test(location.search)) document.documentElement.className += ' embed';
-window.LANG = (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1];
+// ?embed: inside deviniska.com, three languages. Otherwise the page stands on its own (grmzk.com): English only,
+// with the title and intro from the Site tab of the sheet
+window.EMBEDDED = /[?&]embed(=|&|$)/.test(location.search);
+document.documentElement.className += window.EMBEDDED ? ' embed' : ' solo';
+window.LANG = window.EMBEDDED ? (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1] : 'en';
 document.documentElement.lang = window.LANG;
 document.documentElement.setAttribute('data-mode', /[?&]mode=resonance(&|$)/.test(location.search) ? 'resonance' : 'archive');
 </script>
@@ -699,6 +702,15 @@ h1{font:400 48px/1.3 Roboto,sans-serif;margin:0;letter-spacing:.005em}
 .kicker{margin-top:6px;font-size:14px;line-height:18px;text-transform:uppercase;letter-spacing:.06em}
 .intro{max-width:640px;margin:40px auto 0}
 .intro p{margin:0}
+.intro p+p{margin-top:1em}
+/* grmzk.com: English only, no language switch; title and intro wait for the Site tab, then fade in */
+html.solo .lang{display:none}
+html.solo header,html.solo .intro{transition:opacity .4s}
+html.solo:not(.texts) header,html.solo:not(.texts) .intro{opacity:0}
+.foot{margin-top:48px;text-align:center;font-size:12px;line-height:16px;letter-spacing:.04em}
+.foot a{color:var(--soft);text-decoration:none}
+.foot a:hover,.foot a:focus-visible{color:var(--ink)}
+html.embed .foot{display:none}
 
 /* legend */
 /* one row above the map: layer switch, legend, language */
@@ -918,6 +930,8 @@ html.embed .cta{margin:14px 0 6px}
     <button class="btn" id="report-open" type="button" data-t="cta">Report an object</button>
     <small data-t="ctaNote">Every report is checked by the research group before it enters the register.</small>
   </div>
+
+  <footer class="foot"><a href="https://deviniska.com">deviniska.com</a></footer>
 </main>
 
 <div class="overlay for-card" id="card" hidden>
@@ -1656,11 +1670,34 @@ html.embed .cta{margin:14px 0 6px}
     return Math.atan2(g.y - best.y, g.x - best.x);
   }
 
+  // ---- texts of grmzk.com: title, kicker and intro from the Site tab ----
+  // An empty cell keeps the text built into the page. The intro may have several paragraphs (an empty line between them).
+  function showTexts(){ document.documentElement.classList.add('texts'); }
+  function applySite(s){
+    if (EMBED || !s) return;
+    if (s.title) { document.querySelector('header h1').textContent = s.title; document.title = s.title; }
+    if (s.kicker) document.querySelector('header .kicker').textContent = s.kicker;
+    if (s.intro) {
+      var box = document.querySelector('.intro');
+      box.textContent = '';
+      String(s.intro).split(/\n\s*\n/).forEach(function(par){
+        par = par.trim(); if (!par) return;
+        var p = document.createElement('p'); p.textContent = par; box.appendChild(p);
+      });
+    }
+    if (s.description) { var m = document.querySelector('meta[name="description"]'); if (m) m.content = s.description; }
+  }
+  setTimeout(showTexts, 4000); // a slow or failed answer must not leave the page without a title
+
   // ---- data ----
   function load(){
     if (DATA_URL) {
-      return fetch(DATA_URL + (LANG !== 'en' ? '?lang=' + LANG : '')).then(function(r){ return r.json(); }).then(function(d){ return d.objects || d; });
+      return fetch(DATA_URL + (LANG !== 'en' ? '?lang=' + LANG : '')).then(function(r){ return r.json(); }).then(function(d){
+        applySite(d && d.site); showTexts();
+        return d.objects || d;
+      });
     }
+    showTexts();
     return Promise.resolve(window.EMBEDDED_DATA);
   }
 
@@ -1677,6 +1714,7 @@ html.embed .cta{margin:14px 0 6px}
     calib.finish();
     openFromHash();
   }).catch(function(){
+    showTexts();
     calib.abort();
     document.getElementById('map').insertAdjacentHTML('beforeend','<p style="position:absolute;z-index:1000;left:16px;top:8px;color:#4A4A43">'+esc(t('loadError'))+'</p>');
   });
