@@ -55,12 +55,16 @@ one dashed thread through every awakened object (links taken shortest first, at 
 no distance limit, so it crosses oceans; computed once on real distances and drawn between the marks of the current zoom) and slow waves (awakened: round, 7 s; reborn: square, 8 s; fading: one faint dotted wave, 12 s; sleeping: none).
 The card then shows the researchers' text from `Resonance (EN)`, `Resonance (RU)`, `Resonance (LV)`.
 An empty Resonance cell falls back to English, then to the passport text.
+**Contact established.** When the owners of an object answer the research group, put the date of the answer in the `Contact` column
+(`2026-11-16`; the column is formatted as text, a real date cell works too). In Resonance the object then gets a small wine asterisk on its preview
+(or on its group's number while its preview is not on screen), a line «Contact established: 16 November 2026» under the status in the card,
+and the legend counts these objects. The Passport layer shows nothing of it. An empty cell shows nothing.
 
 ## Sheet layout (Atlas tab)
 
 English first, then the translations, each block in the same order:
 
-`Code · Name · Status · On map · Place · Location · Latitude · Longitude · Author · Size · Description · Resonance (EN) · Photo credits · Sources`,
+`Code · Name · Status · On map · Contact · Place · Location · Latitude · Longitude · Author · Size · Description · Resonance (EN) · Photo credits · Sources`,
 then `Name (RU) … Description (RU) · Resonance (RU)`, then the same for `(LV)`. The script finds columns by their header, so columns can be
 moved freely; an empty translated cell falls back to English. Photos come only from the Drive folder (files named `grmzk-N` + letter);
 the old `Photo links`, `Photo refs` and `Grmzk index` columns were removed on 2026-11-27 (a full copy of the sheet before the cleanup is in Drive).

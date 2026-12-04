@@ -4,7 +4,8 @@
  * GET  <web app URL>          -> JSON with all objects from the Atlas tab where On map = yes (English)
  * GET  <web app URL>?lang=ru  -> the same in Russian (lang=lv: Latvian); an empty "(RU)" / "(LV)" cell falls back to English
  * GET  <web app URL>?fresh=1  -> rebuilt right now (skips the 10-minute cache); combine with lang: ?lang=ru&fresh=1
- *      Each object also carries the Resonance layer: "resonance" (Resonance (EN/RU/LV) columns) and "index" (Grmzk index, 0–100)
+ *      Each object also carries the Resonance layer: "resonance" (Resonance (EN/RU/LV) columns),
+ *      "index" (Grmzk index, 0–100) and "contact" (Contact column: the date the owners answered, yyyy-mm-dd, or "")
  *      Each answer also carries "site": the texts of grmzk.com from the Site tab (title, kicker, intro, description)
  *      in the language asked for; an empty RU / LV cell falls back to EN
  * POST <web app URL>          -> a report from the site form: a new row on the Reports tab + an email to you
@@ -77,8 +78,10 @@ function buildObjects_(lang) {
     where: col('location'), lat: col('latitude'), lng: col('longitude'), author: col('author'),
     size: col('size'), description: col('description'), links: col('photo links'),
     credits: col('photo credits'), sources: col('sources'), onMap: col('on map'),
-    resonanceEn: col('resonance (en)'), resonance: col('resonance (' + lang + ')'), index: col('grmzk index')
+    resonanceEn: col('resonance (en)'), resonance: col('resonance (' + lang + ')'), index: col('grmzk index'),
+    contact: col('contact')
   };
+  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
   // column of the translation for this language, or -1
   const T = {};
   TRANSLATED.forEach(function (f) { T[f] = lang === 'en' ? -1 : col(f + ' (' + lang + ')'); });
@@ -124,6 +127,8 @@ function buildObjects_(lang) {
       description: text(r, 'description', C.description),
       // Resonance layer: the researchers' text (falls back to English) and the index of gromozekness, 0–100
       resonance: String((C.resonance >= 0 && r[C.resonance]) || (C.resonanceEn >= 0 && r[C.resonanceEn]) || '').trim(),
+      // the date the owners answered the research group: a date cell or text like 2026-11-16
+      contact: contactDate_(C.contact >= 0 ? r[C.contact] : '', tz),
       index: C.index >= 0 && r[C.index] !== '' && isFinite(Number(r[C.index])) ? Math.max(0, Math.min(100, Math.round(Number(r[C.index])))) : null,
       photos: photos,
       preview: preview,
@@ -151,6 +156,11 @@ function photoIndex_() {
     else entry.preview = file.getId();
   }
   return index;
+}
+
+function contactDate_(v, tz) {
+  if (v instanceof Date && !isNaN(v)) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  return String(v || '').trim();
 }
 
 function imageUrl_(id, width) { return 'https://lh3.googleusercontent.com/d/' + id + '=w' + width; }
