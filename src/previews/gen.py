@@ -431,6 +431,27 @@ def g38():  # Copper Still: a perfume still crowned with bent copper pipes (Gras
     return b
 
 
+def g39():  # Lionel: a red figure with a household water meter for a head, wire hair and a net
+    b = []
+    # wire hair: loops rising from the nut on top
+    b.append(P('M342,196 C334,124 300,92 276,122 C258,146 250,186 224,182 C198,178 200,148 220,138', SW2))
+    b.append(P('M362,196 C384,118 456,108 478,158 C490,188 480,226 462,252', SW2))
+    # net on the right: a wire frame with a loose diamond mesh
+    b.append(P('M462,252 L508,396 L436,378', SW2))
+    b.append(P('M474,292 L448,372 M490,344 L466,300 M500,380 L478,330 M452,330 L496,364', 8))
+    # red body: a thick pole
+    b.append(T('M300,606 C306,520 314,452 320,396', 64))
+    # head: the meter body tapering back, the dial, bolts, the hex nut and the open lid
+    b.append(P('M262,250 C282,236 330,232 372,234 C428,238 462,276 456,322 C450,360 418,382 374,386 L268,392 C244,392 230,376 230,352 L230,282 C230,264 244,254 262,250 Z'))
+    b.append(C(290, 318, 44))
+    b.append(D(290, 318, 9)); b.append(L(290, 318, 276, 300, 8))
+    b += [D(x, y, 9) for x, y in ((250, 266), (330, 258), (250, 370), (332, 374))]
+    b.append(P('M340,236 L334,214 L344,198 L366,196 L376,214 L366,234', SW2))
+    b.append(L(232, 290, 216, 288, SW2))
+    b.append(E(192, 286, 22, 48, None, -12))
+    return b
+
+
 OBJECTS = {
     2: ('#6b3fa0', WHITE, g2),
     3: ('#d8cbc3', DARK, g3),
@@ -469,6 +490,7 @@ OBJECTS = {
     36: ('#d4622a', WHITE, g36),
     37: ('#6f8a62', WHITE, g37),
     38: ('#b87333', WHITE, g38),
+    39: ('#a8282a', WHITE, g39),
 }
 
 if __name__ == '__main__':
