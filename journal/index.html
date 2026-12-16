@@ -26,7 +26,7 @@ a{color:inherit;text-decoration:none}
 a:hover{color:var(--wine)}
 a:focus-visible{outline:1px solid var(--wine);outline-offset:4px}
 [hidden]{display:none!important}
-.wrap{max-width:1000px;margin:0 auto;padding:32px 20px 40px}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 40px}
 html.embed .wrap{padding:8px 20px 24px}
 
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -58,10 +58,12 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:400}
 @keyframes wave{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.32)}}
 
 /* the scale: date, rail, entry. An entry hangs on a branch: stem, round photo, title.
-   The stems differ in length only so that large circles fit on a dense scale. --s: its length, --c: the circle */
-.scale{--rail:64px;--gap:20px;--c:68px;--h:52px;--k:1;margin:48px 0 0;padding:0;list-style:none}
+   The stems differ in length only so that large circles fit on a dense scale. --s: its length, --c: the circle.
+   On a wide page the rail runs down the middle: entries to the right of it, the enlarged photo to the left */
+.field{position:relative;margin:48px 0 0}
+.scale{--rail:88px;--gap:0px;--c:64px;--h:52px;--k:1;--when:108px;margin:0;padding:0;list-style:none;transition:opacity .25s}
 .scale ol{margin:0;padding:0;list-style:none}
-.row{display:grid;grid-template-columns:156px var(--rail) minmax(0,1fr);column-gap:var(--gap)}
+.row{display:grid;grid-template-columns:calc(50% - var(--rail)/2) var(--rail) minmax(0,1fr);column-gap:var(--gap)}
 .rail{position:relative}
 .rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed var(--soft)}
 .awakening .rail::before{border-left:1px solid var(--ink)}
@@ -74,14 +76,13 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:400}
 .scale>li:first-child .head .rail::before{top:20px}
 .scale>li:first-child .head .rail::after{top:20px}
 .when{text-align:right;font-size:13px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
-.head .when{padding-top:12px}
+.head .when{padding-top:12px;margin-left:calc(100% - var(--when))}
 .head h2{margin:0;padding-top:6px;font-size:22px;line-height:28px;font-weight:400}
 .head p{margin:2px 0 12px;font-size:13px;line-height:18px;color:var(--muted)}
 .entry .when{align-self:center}
-.entry .rail{grid-column:2;grid-row:1/3}
-.scale>li:last-child li:last-child .rail{grid-row:1}
+.entry .rail{grid-column:2;grid-row:1}
 .scale>li:last-child li:last-child .rail::before{bottom:50%}
-.entry.open .when{color:var(--ink)}
+.entry.active .when{color:var(--ink)}
 .branch{position:relative;z-index:1;grid-column:2/4;grid-row:1;display:flex;align-items:center;min-height:var(--h);margin-left:calc(var(--rail)/2)}
 .stem{flex:none;width:calc(var(--s)*var(--k)*1px);border-top:1px dashed var(--soft)}
 .awakening .stem{border-top:1px solid var(--ink)}
@@ -94,28 +95,53 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:400}
 .face img{position:absolute;max-width:none;height:auto;opacity:0;transition:opacity .4s}
 .face img.in{opacity:1}
 .node:hover .face,.branch:has(.name:hover) .face{transform:scale(1.07)}
-.entry.open .dot{box-shadow:0 0 0 4px var(--page),0 0 0 5px var(--ink)}
+.entry.active .dot{box-shadow:0 0 0 4px var(--page),0 0 0 5px var(--ink)}
 /* an entry without a photo, or one whose photo did not come */
 .bare .node .dot{width:16px;height:16px;margin:0}
 .bare .face{display:none}
 .bare.on-rail .node{margin-left:-8px}
 .name{all:unset;box-sizing:border-box;min-width:0;padding:8px 0 8px 14px;font-size:17px;line-height:24px;cursor:pointer}
-.name:hover,.node:hover~.name{color:var(--wine)}
+.name:hover,.node:hover~.name,.entry.active .name{color:var(--wine)}
 .name:focus-visible{outline:1px solid var(--wine);outline-offset:-2px}
-.body{grid-column:3;grid-row:2;display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
-.entry.open .body{grid-template-rows:1fr}
-.body>div{overflow:hidden;overflow:visible clip;min-height:0;visibility:hidden;transition:visibility 0s .35s}
-.entry.open .body>div{visibility:visible;transition-delay:0s}
-.body p{margin:12px 0 0;max-width:600px;line-height:1.6}
-.body p+p{margin-top:4px}
-.shots{display:flex;flex-direction:column;gap:16px;padding:20px 0 32px}
-/* a photo opens small; a click brings it to its full size, never larger than the file */
-.shot{all:unset;display:block;width:380px;max-width:100%;cursor:zoom-in;background:#F3F3F2;transition:width .3s ease}
-.shot.wide{width:min(580px,100%)}
-.shot.big{position:relative;z-index:1;width:var(--full,710px);cursor:zoom-out}
-.shot:focus-visible{outline:1px solid var(--wine);outline-offset:3px}
-.shot img{display:block;width:100%;height:auto}
-.none{font-size:13px;line-height:18px;font-style:italic;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* the enlarged photo. It grows out of the circle of its entry and stays until another one is chosen: nothing to close.
+   A click straightens it into the whole photo with its survey layer */
+.view{position:absolute;left:0;top:0;width:calc(50% - var(--off));--off:168px;transition:top .3s ease,opacity .18s}
+.view.out{opacity:0;pointer-events:none}
+.lens{all:unset;box-sizing:border-box;position:relative;display:block;width:100%;border-radius:50%;border:1px solid var(--soft);margin:0 auto;background:var(--page);cursor:zoom-in;transition:height .3s ease,border-radius .3s ease}
+.awakening .lens{border-color:var(--wine)}
+.awakened .lens{border:4px solid var(--wine)}
+.lens:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.lens .pane{position:absolute;inset:5px;border-radius:50%;overflow:hidden;background:#F3F3F2;transition:border-radius .3s ease,inset .3s ease}
+.lens img{position:absolute;max-width:none;height:auto;opacity:0;transition:width .3s ease,left .3s ease,top .3s ease,opacity .25s}
+.lens img.in{opacity:1}
+.awakening .lens::before,.awakened .lens::before,.awakened .lens::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--wine);opacity:0;pointer-events:none;animation:wave-big 11s ease-out infinite}
+.awakened .lens::before,.awakened .lens::after{inset:-4px;animation-duration:6s}
+.awakened .lens::after{animation-delay:3s}
+@keyframes wave-big{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.07)}}
+.lens.whole{border-radius:0;cursor:zoom-out}
+.lens.whole .pane{border-radius:0;inset:-1px}
+.awakened .lens.whole .pane{inset:-4px}
+.lens.whole::before,.lens.whole::after{display:none}
+.note{margin:22px auto 0;max-width:360px;text-align:center;font-size:15px;line-height:23px}
+.note p{margin:0}.note p+p{margin-top:8px}
+.note .which{display:none}
+.others{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.others button{all:unset;position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--soft);cursor:pointer}
+.others button[aria-current]{border-color:var(--ink)}
+.none{display:flex;align-items:center;justify-content:center;font-size:13px;line-height:18px;font-style:italic;color:var(--muted)}
+
+/* no room beside the rail: the photo opens over the scale, in the middle of what is seen; a tap anywhere puts it back */
+@media (max-width:899px){
+  .scale{--rail:64px;--gap:20px}
+  .row{grid-template-columns:156px var(--rail) minmax(0,1fr)}
+  .head .when{margin-left:0}
+  .field.open .scale{opacity:.04;pointer-events:none}
+  .view{width:min(80%,420px);left:50%;margin-left:calc(min(80%,420px)/-2)}
+  .note .which{display:block;font-size:17px;line-height:24px;margin-bottom:6px}
+  .note .which small{display:block;font-size:13px;line-height:18px;color:var(--muted)}
+}
 
 /* opening ritual: the dial of the atlas */
 .calib{position:relative;height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;transition:opacity .45s}
@@ -141,18 +167,15 @@ html.embed .foot{display:none}
   .wrap{padding:24px 16px 32px}
   html.embed .wrap{padding:4px 0 20px}
   h1{font-size:36px}
-  .scale{--rail:44px;--gap:6px;--c:46px;--h:54px;--k:.28}
+  .scale{--rail:44px;--gap:6px;--c:46px;--h:54px;--k:.42}
   .row{grid-template-columns:62px var(--rail) minmax(0,1fr)}
   .name{padding-left:12px;font-size:16px;line-height:20px;overflow-wrap:break-word}
   .when{font-size:12px}
   .legend{gap:10px 24px}
-  .shot{width:100%}
-  /* on a phone the photo leaves the column and takes the width of the screen */
-  .shot.big{width:calc(100% + 118px);max-width:none;margin-left:-118px}
 }
 @media (prefers-reduced-motion:reduce){
-  .dot::before,.dot::after{animation:none!important}
-  .body,.body>div,.shot,.texts,.face,.face img{transition:none}
+  .dot::before,.dot::after,.lens::before,.lens::after{animation:none!important}
+  .texts,.scale,.view,.lens,.lens .pane,.lens img,.face,.face img{transition:none}
   .calib .rings{display:none}
 }
 </style>
@@ -176,7 +199,7 @@ html.embed .foot{display:none}
       <div class="intro" id="intro"></div>
     </header>
     <ul class="legend" id="legend"></ul>
-    <ol class="scale" id="scale"></ol>
+    <div class="field" id="field"><ol class="scale" id="scale"></ol></div>
     <nav class="more" id="more"></nav>
     <footer class="foot"><a href="https://deviniska.com">deviniska.com</a></footer>
   </main>
@@ -201,15 +224,15 @@ html.embed .foot{display:none}
   // interface texts; the title, the line under it and the intro come from the Pages tab of the sheet
   var I18N = {
     en: {sleeping: 'Sleeping', awakening: 'Awakening', awakened: 'Awakened', state: 'State: ', noPhoto: 'No photo record',
-      photo: 'Photo record', enlarge: 'Enlarge the photo', lang: 'Language', entries: 'Entries', legend: 'State of the node',
+      photo: 'Photo record', enlarge: 'Show the whole photo', lang: 'Language', entries: 'Entries', legend: 'State of the node',
       load1: 'Reading the entries', load2: 'Checking the dates', load3: 'Developing the images',
       error: 'The log could not load its entries.', retry: 'Try again', title: 'Observation log', atlas: 'GRMZK Atlas', lab: 'Take part in the research'},
     lv: {sleeping: 'Guļ', awakening: 'Mostas', awakened: 'Pamodusies', state: 'Stāvoklis: ', noPhoto: 'Fotofiksācijas nav',
-      photo: 'Fotofiksācija', enlarge: 'Palielināt attēlu', lang: 'Valoda', entries: 'Ieraksti', legend: 'Mezgla stāvoklis',
+      photo: 'Fotofiksācija', enlarge: 'Rādīt visu attēlu', lang: 'Valoda', entries: 'Ieraksti', legend: 'Mezgla stāvoklis',
       load1: 'Ierakstu lasīšana', load2: 'Datumu pārbaude', load3: 'Attēlu attīstīšana',
       error: 'Žurnālam neizdevās ielādēt ierakstus.', retry: 'Mēģināt vēlreiz', title: 'Novērojumu žurnāls', atlas: 'GRMZK Atlants', lab: 'Piedalīties pētījumā'},
     ru: {sleeping: 'Спит', awakening: 'Просыпается', awakened: 'Пробуждена', state: 'Состояние: ', noPhoto: 'Фотофиксации нет',
-      photo: 'Фотофиксация', enlarge: 'Увеличить снимок', lang: 'Язык', entries: 'Записи', legend: 'Состояние узла',
+      photo: 'Фотофиксация', enlarge: 'Показать снимок целиком', lang: 'Язык', entries: 'Записи', legend: 'Состояние узла',
       load1: 'Чтение записей', load2: 'Сверка дат', load3: 'Проявление снимков',
       error: 'Журнал не смог загрузить записи.', retry: 'Попробовать ещё раз', title: 'Журнал наблюдений', atlas: 'Атлас ГРМЗК', lab: 'Участие в исследовании'}
   };
@@ -221,7 +244,7 @@ html.embed .foot{display:none}
 
   // the stems, one after another, in px of the wide page; 0 puts the circle on the rail itself.
   // Neighbours must differ by 50 or more, or the circles touch
-  var STEMS = [52, 136, 70, 232, 72, 0, 188, 56, 0];
+  var STEMS = [44, 98, 48, 150, 50, 0, 122, 46, 0];
   // what the circle shows of a photo: centre x, centre y (0..1) and how many times closer. A date not listed here gets NEAR
   var NEAR = [.5, .42, 1.1];
   var FOCUS = {
@@ -313,11 +336,9 @@ html.embed .foot{display:none}
     void $('main').offsetWidth;
     $('wrap').classList.add('ready');
 
-    // the first entry is open, so it is clear what a point does; an address with a date opens that entry
+    // nothing is open at first; only an address with a date opens that entry
     var asked = !EMBED && /^#\d{4}-\d{2}-\d{2}$/.test(location.hash) && document.getElementById(location.hash.slice(1));
-    var first = asked || $('scale').querySelector('.entry');
-    if (first) first.toggleEntry(true);
-    if (asked) asked.scrollIntoView({block: 'center'});
+    if (asked) { asked.scrollIntoView({block: 'center'}); asked.look(); }
   }
 
   function entry(e, stage, i){
@@ -333,61 +354,166 @@ html.embed .foot{display:none}
     if (e.photos && e.photos.length) dot.appendChild(face(e.photos[0], FOCUS[e.date] || NEAR, branch)); else branch.classList.add('bare');
     node.appendChild(dot);
 
-    var name = make('button', 'name', e.title), body = make('div', 'body'), inner = make('div');
-    name.type = 'button'; name.setAttribute('aria-expanded', 'false');
-    inner.id = 'e' + i; name.setAttribute('aria-controls', inner.id);
-    String(e.text || '').split(/\n+/).forEach(function(s){ if (s.trim()) inner.appendChild(make('p', '', s.trim())); });
-    var shots = make('div', 'shots');
-    inner.appendChild(shots); body.appendChild(inner);
-    branch.appendChild(make('span', 'stem')); branch.appendChild(node); branch.appendChild(name); li.appendChild(branch); li.appendChild(body);
+    var name = make('button', 'name', e.title), text = String(e.text || '').split(/\n+/).filter(function(s){ return s.trim(); });
+    name.type = 'button';
+    branch.appendChild(make('span', 'stem')); branch.appendChild(node); branch.appendChild(name); li.appendChild(branch);
+    name.appendChild(make('span', 'sr', '. ' + text.join(' ')));
 
-    var filled = false;
-    function fill(){                                                        // photos load only when the entry is opened
-      filled = true;
-      if (!e.photos || !e.photos.length) { shots.appendChild(make('span', 'none', t('noPhoto'))); return; }
-      e.photos.forEach(function(url){
-        var b = make('button', 'shot'), img = make('img');
-        b.type = 'button'; b.setAttribute('aria-label', t('enlarge')); b.setAttribute('aria-pressed', 'false');
-        img.alt = t('photo') + ', ' + when + ': ' + e.title; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-        img.addEventListener('load', function(){
-          b.style.setProperty('--full', img.naturalWidth + 'px');
-          if (img.naturalWidth > img.naturalHeight) b.classList.add('wide');
-        });
-        img.addEventListener('error', function(){ b.replaceWith(make('span', 'none', t('noPhoto'))); });
-        img.src = url;
-        b.addEventListener('click', function(){ b.setAttribute('aria-pressed', String(b.classList.toggle('big'))); });
-        b.appendChild(img); shots.appendChild(b);
+    li.look = function(){ look(li, {when: when, title: e.title, text: text, photos: e.photos || [], focus: FOCUS[e.date] || NEAR, state: stage.state, dot: dot}); };
+    // the mouse only has to pause on a circle or a title; a short wait keeps the photos from flickering as it passes by
+    var wait = 0;
+    [node, name].forEach(function(el){
+      el.addEventListener('pointerenter', function(ev){ if (ev.pointerType !== 'touch' && WIDE.matches) { clearTimeout(wait); wait = setTimeout(li.look, 90); } });
+      el.addEventListener('pointerleave', function(){ clearTimeout(wait); });
+      el.addEventListener('click', function(ev){
+        ev.stopPropagation(); clearTimeout(wait);
+        if (now && now.li === li) now.whole(); else li.look();
+        if (!EMBED && li.id && history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#' + li.id);
+      });
+    });
+    name.addEventListener('focus', function(){ if (WIDE.matches && name.matches(':focus-visible')) li.look(); });
+    return li;
+  }
+
+  // ---- the enlarged photo ----
+  var WIDE = matchMedia('(min-width:900px)'), STILL = matchMedia('(prefers-reduced-motion:reduce)'), now = null;
+
+  function look(li, e){
+    if (now && now.li === li) return;
+    shut();
+    var view = make('div', 'view ' + e.state), lens, note = make('div', 'note'), size, dims = null, whole = false, n = 0;
+    $('field').appendChild(view);
+    size = view.offsetWidth;
+
+    if (e.photos.length) {
+      lens = make('button', 'lens'); lens.type = 'button';
+      lens.setAttribute('aria-label', t('enlarge')); lens.setAttribute('aria-pressed', 'false');
+      lens.addEventListener('click', function(ev){ ev.stopPropagation(); now.whole(); });
+      fill(0);
+    } else lens = make('div', 'lens none', t('noPhoto'));
+    lens.style.height = size + 'px';
+    view.appendChild(lens);
+
+    var which = make('p', 'which', e.title); which.insertBefore(make('small', '', e.when), which.firstChild); note.appendChild(which);
+    e.text.forEach(function(s){ note.appendChild(make('p', '', s)); });
+    view.appendChild(note);
+    if (e.photos.length > 1) {                                             // 2026-09-23b.jpg and on: small circles under the text
+      var others = make('div', 'others');
+      e.photos.forEach(function(url, k){
+        var b = make('button'); b.type = 'button'; b.setAttribute('aria-label', t('photo') + ' ' + (k + 1));
+        if (!k) b.setAttribute('aria-current', 'true');
+        b.appendChild(face(url, k ? NEAR : e.focus, b));
+        function pick(){
+          if (n === k) return;
+          others.children[n].removeAttribute('aria-current'); b.setAttribute('aria-current', 'true'); n = k; fill(k); if (whole) now.whole();
+        }
+        b.addEventListener('pointerenter', function(ev){ if (ev.pointerType !== 'touch') pick(); });
+        b.addEventListener('click', function(ev){ ev.stopPropagation(); pick(); });
+        others.appendChild(b);
+      });
+      view.appendChild(others);
+    }
+
+    // the small copy is already here, so the circle is never empty; the sharp one comes over it
+    function fill(k){
+      var pane = make('span', 'pane'), f = k ? NEAR : e.focus, old = lens.querySelector('.pane');
+      f = [f[0], f[1], 1 + (f[2] - 1) * .35];                              // the large circle takes in more of the photo than the small one
+      [small(e.photos[k], k ? NEAR : e.focus), e.photos[k]].forEach(function(url){
+        var img = make('img'); img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+        img.alt = url === e.photos[k] ? t('photo') + ', ' + e.when + ': ' + e.title : '';
+        img.addEventListener('load', function(){ dims = [img.naturalWidth, img.naturalHeight]; img.crop = f; crop(img, whole ? null : f); img.classList.add('in'); });
+        img.src = url; pane.appendChild(img);
+      });
+      dims = null;
+      if (old) old.replaceWith(pane); else lens.appendChild(pane);
+    }
+
+    li.classList.add('active'); $('field').classList.add('open');
+    now = {li: li, view: view, place: place, whole: function(){
+      if (!dims) return;
+      whole = !whole;
+      lens.classList.toggle('whole', whole); lens.setAttribute('aria-pressed', String(whole));
+      var h = whole ? Math.round(size * dims[1] / dims[0]) : size;
+      lens.style.height = h + 'px';
+      lens.querySelectorAll('img').forEach(function(img){ if (img.crop) crop(img, whole ? null : img.crop); });
+      place(h);
+    }};
+
+    // beside its entry, but always inside the part of the page that is on the screen
+    function place(h, first){
+      seen(function(top, bottom){
+        if (!now || now.view !== view) return;
+        var a = $('field').getBoundingClientRect(), d = e.dot.getBoundingClientRect();
+        if (WIDE.matches && top <= 0) top = -84;                            // near the start it may rise beside the legend
+        var rest = view.offsetHeight - lens.offsetHeight, full = h + rest, y;
+        if (first && full > bottom - top - 32) {                            // a low window: the circle gives way to the text
+          h = size = Math.round(Math.max(Math.min(240, size), bottom - top - 32 - rest)); full = h + rest;
+          lens.style.width = lens.style.height = size + 'px';
+        }
+        y = WIDE.matches ? d.top + d.height / 2 - a.top - h / 2 : (top + bottom - full) / 2;
+        y = Math.max(Math.min(y, bottom - full - 16, a.height - full), top + 16);
+        if (first) view.style.transition = 'none';
+        view.style.top = y + 'px';
+        if (!first) return;
+        view.style.visibility = ''; void view.offsetWidth; view.style.transition = '';
+        if (!STILL.matches && lens.animate) {                              // the circle grows out of the small one
+          var b = lens.getBoundingClientRect();
+          lens.animate([{transform: 'translate(' + (d.left + d.width / 2 - b.left - b.width / 2) + 'px,' + (d.top + d.height / 2 - b.top - b.height / 2) + 'px) scale(' + d.width / b.width + ')'}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)'});
+          note.animate([{opacity: 0}, {opacity: 0, offset: .4}, {opacity: 1}], {duration: 520});
+        }
+        if (!WIDE.matches && window.IntersectionObserver) {                // on a phone it goes back by itself when scrolled away
+          var away = new IntersectionObserver(function(x){ if (x[0].isIntersecting) return; away.disconnect(); if (now && now.view === view) shut(); });
+          away.observe(view);
+        }
       });
     }
-    li.toggleEntry = function(open){
-      if (open === undefined) open = !li.classList.contains('open');
-      if (open && !filled) fill();
-      li.classList.toggle('open', open);
-      name.setAttribute('aria-expanded', String(open));
-      if (open && !EMBED && li.id && history.replaceState && $('wrap').classList.contains('used')) history.replaceState(null, '', '#' + li.id);
-    };
-    function click(){ $('wrap').classList.add('used'); li.toggleEntry(); }
-    name.addEventListener('click', click); node.addEventListener('click', click);
-    return li;
+    view.style.visibility = 'hidden';
+    place(size, true);
+  }
+
+  function shut(){
+    if (!now) return;
+    var v = now.view;
+    now.li.classList.remove('active'); $('field').classList.remove('open'); now = null;
+    v.classList.add('out'); setTimeout(function(){ v.remove(); }, 200);
+  }
+  $('field').addEventListener('click', function(){ if (!WIDE.matches) shut(); });
+  document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') shut(); });
+  var width = innerWidth;
+  addEventListener('resize', function(){ if (innerWidth !== width) { width = innerWidth; shut(); } });
+
+  // which part of the scale is on the screen. Inside deviniska.com the frame is as tall as the page and knows nothing of the scroll;
+  // an observer does: it reports what the visitor really sees
+  function seen(done){
+    var el = $('field'), all = function(){ done(0, el.offsetHeight); };
+    if (!window.IntersectionObserver) return all();
+    var io = new IntersectionObserver(function(x){
+      io.disconnect();
+      var v = x[0].intersectionRect, b = x[0].boundingClientRect;
+      if (v.height < 80) all(); else done(v.top - b.top, v.bottom - b.top);
+    });
+    io.observe(el);
   }
 
   // the round photo of an entry: a small copy of the same file, moved so that the chosen place is in the circle
   function face(url, f, branch){
     var box = make('span', 'face'), img = make('img');
-    img.alt = ''; img.decoding = 'async'; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
     img.style.width = '100%';
-    img.addEventListener('load', function(){
-      var w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h) / f[2];
-      function edge(c, full){ return Math.max(0, Math.min(full - side, c * full - side / 2)); }
-      img.style.width = w / side * 100 + '%';
-      img.style.left = -edge(f[0], w) / side * 100 + '%';
-      img.style.top = -edge(f[1], h) / side * 100 + '%';
-      img.classList.add('in');
-    });
+    img.addEventListener('load', function(){ crop(img, f); img.classList.add('in'); });
     img.addEventListener('error', function(){ branch.classList.add('bare'); });
-    img.src = url.replace(/=w\d+$/, '=w' + (f[2] < 1.3 ? 200 : f[2] < 2.5 ? 320 : 560));
+    img.src = small(url, f);
     box.appendChild(img);
     return box;
+  }
+  function small(url, f){ return url.replace(/=w\d+$/, '=w' + (f[2] < 1.3 ? 200 : f[2] < 2.5 ? 320 : 560)); }
+  // moves the photo inside its round window; without f the window has the shape of the photo and shows all of it
+  function crop(img, f){
+    var w = img.naturalWidth, h = img.naturalHeight, side = f ? Math.min(w, h) / f[2] : w;
+    function edge(c, full){ return Math.max(0, Math.min(full - side, c * full - side / 2)); }
+    img.style.width = w / side * 100 + '%';
+    img.style.left = f ? -edge(f[0], w) / side * 100 + '%' : '0%';
+    img.style.top = f ? -edge(f[1], h) / side * 100 + '%' : '0%';
   }
 
   // The percentage is staged, not measured, as in the atlas: it slows down and closes to 100 once the data is in.

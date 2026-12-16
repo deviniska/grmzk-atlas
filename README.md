@@ -78,7 +78,8 @@ The entries, periods and page texts come from the **Journal**, **Stages** and **
 only rows with `Show = yes` are sent. Photos come from the *GRMZK-1 photos* folder on Google Drive, named by the date of the entry: `2026-09-23.jpg`, then `2026-09-23b.jpg`.
 Every entry hangs on the scale as a round preview of its photo: the stems have different lengths (`STEMS`) only so that large circles fit on a dense scale;
 the ring around the circle is the state of the node. `FOCUS` says which place of the photo the circle shows; a new date that is not listed there gets the middle of its photo.
-The full photo loads when its entry is opened; a click brings it to full size, never larger than the file.
+Nothing is open at first and the scale never moves. When the mouse pauses on a circle or a title, the circle grows into the empty left half, with the text of the entry under it,
+and stays until another one is chosen; a click straightens it into the whole photo with its survey layer. On a narrow screen a tap opens it over the scale, a tap anywhere or a scroll puts it back.
 The photos already carry the survey layer (grid, marks, data strip); the script that draws it is kept in the deviniska.com project (`photo-layer/`).
 
 On deviniska.com the page is embedded with `?embed&lang=..` and reports its height, so the frame has no scroll of its own. The code of the Embed block:
