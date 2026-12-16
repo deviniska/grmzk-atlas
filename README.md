@@ -76,7 +76,9 @@ the browser remembers the first switch (`localStorage`).
 `journal/index.html` is the whole page in one file, no build step: grmzk.com/journal/ (`?lang=ru`, `?lang=lv`, `#2026-10-13` opens that entry).
 The entries, periods and page texts come from the **Journal**, **Stages** and **Pages** tabs through the same web app, `?view=journal` (`apps-script/Journal.gs`);
 only rows with `Show = yes` are sent. Photos come from the *GRMZK-1 photos* folder on Google Drive, named by the date of the entry: `2026-09-23.jpg`, then `2026-09-23b.jpg`.
-A photo loads when its entry is opened; a click brings it to full size, never larger than the file.
+Every entry hangs on the scale as a round preview of its photo: the stems have different lengths (`STEMS`) only so that large circles fit on a dense scale;
+the ring around the circle is the state of the node. `FOCUS` says which place of the photo the circle shows; a new date that is not listed there gets the middle of its photo.
+The full photo loads when its entry is opened; a click brings it to full size, never larger than the file.
 The photos already carry the survey layer (grid, marks, data strip); the script that draws it is kept in the deviniska.com project (`photo-layer/`).
 
 On deviniska.com the page is embedded with `?embed&lang=..` and reports its height, so the frame has no scroll of its own. The code of the Embed block:

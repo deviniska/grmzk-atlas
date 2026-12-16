@@ -47,50 +47,67 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:400}
 .legend li{display:inline-flex;align-items:center;gap:14px}
 .legend li .dot::before,.legend li .dot::after{animation-name:wave-small}
 
-/* the node of an entry: how far she had manifested by then */
-.dot{position:relative;flex:none;border-radius:50%;transition:box-shadow .3s}
-.sleeping .dot{width:10px;height:10px;background:var(--soft)}
-.awakening .dot{width:12px;height:12px;border:1px solid var(--wine);background:var(--page)}
-.awakened .dot{width:14px;height:14px;background:var(--wine)}
+/* the state shows in the ring: grey, wine with one slow wave, thick wine with two */
+.dot{position:relative;flex:none;display:block;width:16px;height:16px;border-radius:50%;border:1px solid var(--soft);transition:box-shadow .3s}
+.awakening .dot{border-color:var(--wine)}
+.awakened .dot{border:3px solid var(--wine)}
 .awakening .dot::before,.awakened .dot::before,.awakened .dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--wine);opacity:0;pointer-events:none;animation:wave 11s ease-out infinite;animation-delay:var(--d,0s)}
-.awakened .dot::before,.awakened .dot::after{animation-duration:6s}
+.awakened .dot::before,.awakened .dot::after{inset:-3px;animation-duration:6s}
 .awakened .dot::after{animation-delay:calc(var(--d,0s) + 3s)}
-@keyframes wave-small{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
-@keyframes wave{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(3.6)}}
+@keyframes wave-small{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes wave{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.32)}}
 
-/* the scale: date, node on the rail, entry */
-.scale{margin:48px 0 0;padding:0;list-style:none}
+/* the scale: date, rail, entry. An entry hangs on a branch: stem, round photo, title.
+   The stems differ in length only so that large circles fit on a dense scale. --s: its length, --c: the circle */
+.scale{--rail:64px;--gap:20px;--c:68px;--h:52px;--k:1;margin:48px 0 0;padding:0;list-style:none}
 .scale ol{margin:0;padding:0;list-style:none}
-.row{display:grid;grid-template-columns:156px 44px minmax(0,1fr);column-gap:20px}
-.rail{position:relative;min-height:44px}
+.row{display:grid;grid-template-columns:156px var(--rail) minmax(0,1fr);column-gap:var(--gap)}
+.rail{position:relative}
 .rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed var(--soft)}
 .awakening .rail::before{border-left:1px solid var(--ink)}
 .awakened .rail::before{border-left:2px solid var(--wine);margin-left:-.5px}
-.scale>li:last-child li:last-child .rail::before{bottom:auto;height:22px}
-.scale>li:last-child li:last-child.open .rail::before{height:22px}
 .head{padding-top:28px}
 .scale>li:first-child .head{padding-top:0}
 .head .rail{margin-top:-28px}
 .scale>li:first-child .head .rail{margin-top:0}
-.head .rail::after{content:"";position:absolute;left:14px;width:16px;top:48px;border-top:1px solid var(--ink)}
+.head .rail::after{content:"";position:absolute;left:calc(50% - 8px);width:16px;top:48px;border-top:1px solid var(--ink)}
 .scale>li:first-child .head .rail::before{top:20px}
 .scale>li:first-child .head .rail::after{top:20px}
 .when{text-align:right;font-size:13px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
 .head .when{padding-top:12px}
 .head h2{margin:0;padding-top:6px;font-size:22px;line-height:28px;font-weight:400}
-.head p{margin:2px 0 10px;font-size:13px;line-height:18px;color:var(--muted)}
-.entry .when{padding-top:13px}
+.head p{margin:2px 0 12px;font-size:13px;line-height:18px;color:var(--muted)}
+.entry .when{align-self:center}
+.entry .rail{grid-column:2;grid-row:1/3}
+.scale>li:last-child li:last-child .rail{grid-row:1}
+.scale>li:last-child li:last-child .rail::before{bottom:50%}
 .entry.open .when{color:var(--ink)}
-.node{all:unset;position:absolute;left:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}
-.entry.open .dot{box-shadow:0 0 0 5px var(--page),0 0 0 6px var(--ink)}
-.name{all:unset;display:block;box-sizing:border-box;width:100%;padding:10px 0;font-size:17px;line-height:24px;cursor:pointer}
+.branch{position:relative;z-index:1;grid-column:2/4;grid-row:1;display:flex;align-items:center;min-height:var(--h);margin-left:calc(var(--rail)/2)}
+.stem{flex:none;width:calc(var(--s)*var(--k)*1px);border-top:1px dashed var(--soft)}
+.awakening .stem{border-top:1px solid var(--ink)}
+.awakened .stem{border-top:2px solid var(--wine)}
+.node{all:unset;position:relative;flex:none;border-radius:50%;cursor:pointer}
+.node .dot{box-sizing:border-box;width:var(--c);height:var(--c);margin:calc((var(--h) - var(--c))/2) 0;background:var(--page)}
+.on-rail .stem{display:none}
+.on-rail .node{margin-left:calc(var(--c)/-2)}
+.face{position:absolute;inset:2px;border-radius:50%;overflow:hidden;background:#F3F3F2;transition:transform .25s ease}
+.face img{position:absolute;max-width:none;height:auto;opacity:0;transition:opacity .4s}
+.face img.in{opacity:1}
+.node:hover .face,.branch:has(.name:hover) .face{transform:scale(1.07)}
+.entry.open .dot{box-shadow:0 0 0 4px var(--page),0 0 0 5px var(--ink)}
+/* an entry without a photo, or one whose photo did not come */
+.bare .node .dot{width:16px;height:16px;margin:0}
+.bare .face{display:none}
+.bare.on-rail .node{margin-left:-8px}
+.name{all:unset;box-sizing:border-box;min-width:0;padding:8px 0 8px 14px;font-size:17px;line-height:24px;cursor:pointer}
 .name:hover,.node:hover~.name{color:var(--wine)}
 .name:focus-visible{outline:1px solid var(--wine);outline-offset:-2px}
-.body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.body{grid-column:3;grid-row:2;display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
 .entry.open .body{grid-template-rows:1fr}
 .body>div{overflow:hidden;overflow:visible clip;min-height:0;visibility:hidden;transition:visibility 0s .35s}
 .entry.open .body>div{visibility:visible;transition-delay:0s}
-.body p{margin:4px 0 0;max-width:600px;line-height:1.6}
+.body p{margin:12px 0 0;max-width:600px;line-height:1.6}
+.body p+p{margin-top:4px}
 .shots{display:flex;flex-direction:column;gap:16px;padding:20px 0 32px}
 /* a photo opens small; a click brings it to its full size, never larger than the file */
 .shot{all:unset;display:block;width:380px;max-width:100%;cursor:zoom-in;background:#F3F3F2;transition:width .3s ease}
@@ -124,18 +141,18 @@ html.embed .foot{display:none}
   .wrap{padding:24px 16px 32px}
   html.embed .wrap{padding:4px 0 20px}
   h1{font-size:36px}
-  .row{grid-template-columns:72px 36px minmax(0,1fr);column-gap:10px}
-  .node{width:36px}
-  .head .rail::after{left:10px}
+  .scale{--rail:44px;--gap:6px;--c:46px;--h:54px;--k:.28}
+  .row{grid-template-columns:62px var(--rail) minmax(0,1fr)}
+  .name{padding-left:12px;font-size:16px;line-height:20px;overflow-wrap:break-word}
   .when{font-size:12px}
   .legend{gap:10px 24px}
   .shot{width:100%}
   /* on a phone the photo leaves the column and takes the width of the screen */
-  .shot.big{width:calc(100% + 128px);max-width:none;margin-left:-128px}
+  .shot.big{width:calc(100% + 118px);max-width:none;margin-left:-118px}
 }
 @media (prefers-reduced-motion:reduce){
   .dot::before,.dot::after{animation:none!important}
-  .body,.body>div,.shot,.texts{transition:none}
+  .body,.body>div,.shot,.texts,.face,.face img{transition:none}
   .calib .rings{display:none}
 }
 </style>
@@ -202,6 +219,22 @@ html.embed .foot{display:none}
   // inside deviniska.com a link leads the whole page away, not the frame
   function link(a, href){ a.href = href; if (EMBED) a.target = '_top'; return a; }
 
+  // the stems, one after another, in px of the wide page; 0 puts the circle on the rail itself.
+  // Neighbours must differ by 50 or more, or the circles touch
+  var STEMS = [52, 136, 70, 232, 72, 0, 188, 56, 0];
+  // what the circle shows of a photo: centre x, centre y (0..1) and how many times closer. A date not listed here gets NEAR
+  var NEAR = [.5, .42, 1.1];
+  var FOCUS = {
+    '2025-07-18': [.68, .32, 1.05], '2025-08-20': [.45, .36, 1.05], '2025-08-21': [.5, .33, 1],     '2025-10-06': [.52, .42, 1.3],
+    '2025-10-08': [.5, .33, 1.4],   '2025-10-11': [.48, .4, 1.05],  '2026-01-15': [.55, .4, 1],     '2026-03-10': [.37, .4, 2],
+    '2026-04-25': [.48, .48, 1.05], '2026-05-08': [.62, .47, 1.4],  '2026-05-09': [.48, .47, 1.05], '2026-05-17': [.48, .74, 1.6],
+    '2026-06-26': [.5, .45, 1.1],   '2026-07-01': [.62, .5, 1.6],   '2026-07-05': [.5, .4, 1.3],    '2026-07-20': [.35, .4, 1.5],
+    '2026-08-01': [.42, .3, 1.2],   '2026-08-03': [.45, .4, 1.1],   '2026-09-04': [.42, .5, 1.2],   '2026-09-09': [.48, .64, 1.4],
+    '2026-09-23': [.5, .42, 1.1],   '2026-09-25': [.5, .45, 1.25],  '2026-09-28': [.47, .6, 1.8],   '2026-10-03': [.5, .4, 1.2],
+    '2026-10-08': [.48, .4, 1.5],   '2026-10-13': [.52, .4, 3.2],   '2026-10-25': [.46, .5, 1.2],   '2026-11-01': [.6, .5, 1.2],
+    '2026-11-13': [.53, .42, 1.9],  '2026-11-14': [.42, .3, 1.35],  '2026-11-15': [.5, .38, 1.3],   '2026-12-02': [.53, .55, 2]
+  };
+
   // ---- what does not wait for the data ----
   document.title = 'GRMZK-1 — ' + t('title');
   link($('back'), PAGES.grmzk1[LANG]);
@@ -247,7 +280,7 @@ html.embed .foot{display:none}
   function show(d){
     var p = d.pages || {};
     $('title').textContent = p['journal.title'] || t('title');
-    $('kicker').textContent = p['journal.kicker'] ? '· ' + p['journal.kicker'] + ' ·' : '';
+    $('kicker').textContent = p['journal.kicker'] ? '· ' + p['journal.kicker'] + '\u00a0·' : '';
     String(p['journal.intro'] || '').split(/\n+/).forEach(function(s){ if (s.trim()) $('intro').appendChild(make('p', '', s.trim())); });
     $('legend').setAttribute('aria-label', t('legend'));
     ['sleeping', 'awakening', 'awakened'].forEach(function(s){
@@ -292,16 +325,21 @@ html.embed .foot{display:none}
     if (e.date && !document.getElementById(e.date)) li.id = e.date;
     li.style.setProperty('--d', (-(i * 1.7) % 11).toFixed(1) + 's');       // the waves do not beat in step
     li.appendChild(make('span', 'when', when));
-    var rail = make('span', 'rail'), node = make('button', 'node');
+    li.appendChild(make('span', 'rail'));
+    var stem = STEMS[i % STEMS.length], branch = make('div', 'branch'), node = make('button', 'node'), dot = make('span', 'dot');
+    branch.style.setProperty('--s', stem);
+    if (!stem) branch.classList.add('on-rail');
     node.type = 'button'; node.tabIndex = -1; node.setAttribute('aria-hidden', 'true');
-    node.appendChild(make('span', 'dot')); rail.appendChild(node); li.appendChild(rail);
+    if (e.photos && e.photos.length) dot.appendChild(face(e.photos[0], FOCUS[e.date] || NEAR, branch)); else branch.classList.add('bare');
+    node.appendChild(dot);
 
-    var cell = make('div'), name = make('button', 'name', e.title), body = make('div', 'body'), inner = make('div');
+    var name = make('button', 'name', e.title), body = make('div', 'body'), inner = make('div');
     name.type = 'button'; name.setAttribute('aria-expanded', 'false');
     inner.id = 'e' + i; name.setAttribute('aria-controls', inner.id);
     String(e.text || '').split(/\n+/).forEach(function(s){ if (s.trim()) inner.appendChild(make('p', '', s.trim())); });
     var shots = make('div', 'shots');
-    inner.appendChild(shots); body.appendChild(inner); cell.appendChild(name); cell.appendChild(body); li.appendChild(cell);
+    inner.appendChild(shots); body.appendChild(inner);
+    branch.appendChild(make('span', 'stem')); branch.appendChild(node); branch.appendChild(name); li.appendChild(branch); li.appendChild(body);
 
     var filled = false;
     function fill(){                                                        // photos load only when the entry is opened
@@ -331,6 +369,25 @@ html.embed .foot{display:none}
     function click(){ $('wrap').classList.add('used'); li.toggleEntry(); }
     name.addEventListener('click', click); node.addEventListener('click', click);
     return li;
+  }
+
+  // the round photo of an entry: a small copy of the same file, moved so that the chosen place is in the circle
+  function face(url, f, branch){
+    var box = make('span', 'face'), img = make('img');
+    img.alt = ''; img.decoding = 'async'; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    img.style.width = '100%';
+    img.addEventListener('load', function(){
+      var w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h) / f[2];
+      function edge(c, full){ return Math.max(0, Math.min(full - side, c * full - side / 2)); }
+      img.style.width = w / side * 100 + '%';
+      img.style.left = -edge(f[0], w) / side * 100 + '%';
+      img.style.top = -edge(f[1], h) / side * 100 + '%';
+      img.classList.add('in');
+    });
+    img.addEventListener('error', function(){ branch.classList.add('bare'); });
+    img.src = url.replace(/=w\d+$/, '=w' + (f[2] < 1.3 ? 200 : f[2] < 2.5 ? 320 : 560));
+    box.appendChild(img);
+    return box;
   }
 
   // The percentage is staged, not measured, as in the atlas: it slows down and closes to 100 once the data is in.
