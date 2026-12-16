@@ -81,7 +81,7 @@ Its public pages are on deviniska.com; these files are what is embedded there. E
 | --- | --- |
 | `grmzk-1/index.html` | `/grmzk-1`, `/lv/grmzk-1`, `/ru/grmzk-1` |
 | `journal/index.html` | `/grmzk-1-journal`, `/lv/grmzk1-journal`, `/ru/grmzk1-journal` |
-| `lab/index.html` | `/grmzk1-lab`, `/lv/grmzk1-lab`, `/ru/grmzk1-lab` |
+| `lab/index.html` | `/grmzk-1-research`, `/lv/grmzk1-lab`, `/ru/grmzk1-lab` |
 
 Texts, entries and periods come from the **Pages**, **Journal** and **Stages** tabs through the same web app, `?view=journal` (`apps-script/Journal.gs`); changes show within 10 minutes.
 Photos come from the *GRMZK-1 photos* folder on Google Drive: `2026-09-23.jpg`, then `2026-09-23b.jpg` for an entry, `grmzk1.jpg`, `grmzk1b.jpg`... for the GRMZK-1 page. The take-part page has no photos.
