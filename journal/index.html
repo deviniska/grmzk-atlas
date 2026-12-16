@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRMZK-1 — Observation log</title>
+<meta name="description" content="GRMZK-1: field journal of a ferrite life form. Entries of the research group in order of observation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+// GRMZK-1 observation log. One file, no build step.
+// ?embed: inside deviniska.com; without it the page stands on its own (grmzk.com/journal/).
+// ?lang=lv / ?lang=ru, English by default. On its own, #2026-10-13 opens that entry.
+window.EMBEDDED = /[?&]embed(=|&|$)/.test(location.search);
+window.LANG = (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1];
+document.documentElement.className = window.EMBEDDED ? 'embed' : 'solo';
+document.documentElement.lang = window.LANG;
+</script>
+<style>
+:root{--page:#ffffff;--ink:#1D1E20;--muted:#4A4A43;--soft:#8A8A82;--line:#D9D9D4;--wine:#651C2A}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font:400 16px/24px Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--wine)}
+a:focus-visible{outline:1px solid var(--wine);outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 20px 40px}
+html.embed .wrap{padding:8px 20px 24px}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.back{display:inline-flex;align-items:center;gap:10px;font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.lang{display:flex;gap:6px}
+.lang a{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);font-size:11px;line-height:1;letter-spacing:.05em;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.lang a:hover,.lang a[aria-current]{background:var(--ink);color:var(--page)}
+
+.texts{opacity:0;transition:opacity .5s}
+.ready .texts{opacity:1}
+header{margin-top:40px;text-align:center}
+html.embed header{margin-top:24px}
+h1{margin:0;font-size:48px;line-height:1.1;font-weight:400}
+.kicker{margin:14px 0 0;font-size:12px;line-height:18px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.intro{margin:24px auto 0;max-width:560px;color:var(--muted)}
+.intro p{margin:0}.intro p+p{margin-top:1em}
+.legend{list-style:none;margin:32px 0 0;padding:0;display:flex;justify-content:center;gap:12px 36px;flex-wrap:wrap;font-size:13px;line-height:18px;color:var(--muted)}
+.legend li{display:inline-flex;align-items:center;gap:14px}
+.legend li .dot::before,.legend li .dot::after{animation-name:wave-small}
+
+/* the node of an entry: how far she had manifested by then */
+.dot{position:relative;flex:none;border-radius:50%;transition:box-shadow .3s}
+.sleeping .dot{width:10px;height:10px;background:var(--soft)}
+.awakening .dot{width:12px;height:12px;border:1px solid var(--wine);background:var(--page)}
+.awakened .dot{width:14px;height:14px;background:var(--wine)}
+.awakening .dot::before,.awakened .dot::before,.awakened .dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--wine);opacity:0;pointer-events:none;animation:wave 11s ease-out infinite;animation-delay:var(--d,0s)}
+.awakened .dot::before,.awakened .dot::after{animation-duration:6s}
+.awakened .dot::after{animation-delay:calc(var(--d,0s) + 3s)}
+@keyframes wave-small{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes wave{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(3.6)}}
+
+/* the scale: date, node on the rail, entry */
+.scale{margin:48px 0 0;padding:0;list-style:none}
+.scale ol{margin:0;padding:0;list-style:none}
+.row{display:grid;grid-template-columns:156px 44px minmax(0,1fr);column-gap:20px}
+.rail{position:relative;min-height:44px}
+.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed var(--soft)}
+.awakening .rail::before{border-left:1px solid var(--ink)}
+.awakened .rail::before{border-left:2px solid var(--wine);margin-left:-.5px}
+.scale>li:last-child li:last-child .rail::before{bottom:auto;height:22px}
+.scale>li:last-child li:last-child.open .rail::before{height:22px}
+.head{padding-top:28px}
+.scale>li:first-child .head{padding-top:0}
+.head .rail{margin-top:-28px}
+.scale>li:first-child .head .rail{margin-top:0}
+.head .rail::after{content:"";position:absolute;left:14px;width:16px;top:48px;border-top:1px solid var(--ink)}
+.scale>li:first-child .head .rail::before{top:20px}
+.scale>li:first-child .head .rail::after{top:20px}
+.when{text-align:right;font-size:13px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.head .when{padding-top:12px}
+.head h2{margin:0;padding-top:6px;font-size:22px;line-height:28px;font-weight:400}
+.head p{margin:2px 0 10px;font-size:13px;line-height:18px;color:var(--muted)}
+.entry .when{padding-top:13px}
+.entry.open .when{color:var(--ink)}
+.node{all:unset;position:absolute;left:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}
+.entry.open .dot{box-shadow:0 0 0 5px var(--page),0 0 0 6px var(--ink)}
+.name{all:unset;display:block;box-sizing:border-box;width:100%;padding:10px 0;font-size:17px;line-height:24px;cursor:pointer}
+.name:hover,.node:hover~.name{color:var(--wine)}
+.name:focus-visible{outline:1px solid var(--wine);outline-offset:-2px}
+.body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.entry.open .body{grid-template-rows:1fr}
+.body>div{overflow:hidden;overflow:visible clip;min-height:0;visibility:hidden;transition:visibility 0s .35s}
+.entry.open .body>div{visibility:visible;transition-delay:0s}
+.body p{margin:4px 0 0;max-width:600px;line-height:1.6}
+.shots{display:flex;flex-direction:column;gap:16px;padding:20px 0 32px}
+/* a photo opens small; a click brings it to its full size, never larger than the file */
+.shot{all:unset;display:block;width:380px;max-width:100%;cursor:zoom-in;background:#F3F3F2;transition:width .3s ease}
+.shot.wide{width:min(580px,100%)}
+.shot.big{position:relative;z-index:1;width:var(--full,710px);cursor:zoom-out}
+.shot:focus-visible{outline:1px solid var(--wine);outline-offset:3px}
+.shot img{display:block;width:100%;height:auto}
+.none{font-size:13px;line-height:18px;font-style:italic;color:var(--muted)}
+
+/* opening ritual: the dial of the atlas */
+.calib{position:relative;height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;transition:opacity .45s}
+.calib.done{opacity:0}
+.calib .rings{position:absolute;inset:0;width:100%;height:100%}
+.calib .rings circle{fill:none;stroke:rgba(29,30,32,.32);stroke-dasharray:3 3}
+.calib .core{position:relative;width:120px;height:120px;border-radius:50%;background:var(--page);display:flex;align-items:center;justify-content:center}
+.calib .dial{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.calib .track{fill:none;stroke:var(--ink)}
+.calib .arc{fill:none;stroke:var(--wine);stroke-width:3}
+.calib .pct{font:300 34px/1 Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.calib .pct small{font-size:.5em;margin-left:2px;color:var(--muted)}
+.calib .phase{position:relative;font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--page);padding:3px 8px}
+.error{margin:80px 0;text-align:center;color:var(--muted)}
+.error button{all:unset;cursor:pointer;margin-top:16px;background:var(--wine);color:#fff;padding:12px 24px;font-size:15px;line-height:20px}
+.error button:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+
+.more{margin-top:64px;display:flex;justify-content:center;gap:12px 40px;flex-wrap:wrap;font-size:15px;line-height:20px}
+.foot{margin-top:40px;text-align:center;font-size:12px;line-height:16px;letter-spacing:.04em;color:#6E6E66}
+html.embed .foot{display:none}
+
+@media (max-width:640px){
+  .wrap{padding:24px 16px 32px}
+  html.embed .wrap{padding:4px 0 20px}
+  h1{font-size:36px}
+  .row{grid-template-columns:72px 36px minmax(0,1fr);column-gap:10px}
+  .node{width:36px}
+  .head .rail::after{left:10px}
+  .when{font-size:12px}
+  .legend{gap:10px 24px}
+  .shot{width:100%}
+  /* on a phone the photo leaves the column and takes the width of the screen */
+  .shot.big{width:calc(100% + 128px);max-width:none;margin-left:-128px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dot::before,.dot::after{animation:none!important}
+  .body,.body>div,.shot,.texts{transition:none}
+  .calib .rings{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="top">
+    <a class="back" id="back"><span aria-hidden="true">←</span>GRMZK-1</a>
+    <nav class="lang" id="lang"></nav>
+  </div>
+  <div class="calib" id="calib" aria-hidden="true">
+    <svg class="rings"><circle/><circle/><circle/></svg>
+    <div class="core"><svg class="dial" viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="59.5"/><circle class="arc" cx="60" cy="60" r="58" transform="rotate(-90 60 60)"/></svg><span class="pct"><span id="pct">0</span><small>%</small></span></div>
+    <div class="phase" id="phase"></div>
+  </div>
+  <div class="error" id="error" role="alert" hidden><div id="error-text"></div><button type="button" id="retry"></button></div>
+  <main class="texts" id="main" hidden>
+    <header>
+      <h1 id="title"></h1>
+      <p class="kicker" id="kicker"></p>
+      <div class="intro" id="intro"></div>
+    </header>
+    <ul class="legend" id="legend"></ul>
+    <ol class="scale" id="scale"></ol>
+    <nav class="more" id="more"></nav>
+    <footer class="foot"><a href="https://deviniska.com">deviniska.com</a></footer>
+  </main>
+</div>
+<script>
+(function(){
+  'use strict';
+  var DATA_URL = 'https://script.google.com/macros/s/AKfycbwFpcSa0P3ZeaCv4buF37IGu3103luG7b7xjF5LoSfDrEjxjTEiICeUvJi9A-wVCS7j/exec';
+  var LANG = window.LANG, EMBED = window.EMBEDDED;
+
+  // the pages of deviniska.com
+  var D = 'https://deviniska.com';
+  var PAGES = {
+    journal: {en: D + '/grmzk-1-journal', lv: D + '/lv/grmzk1-journal', ru: D + '/ru/grmzk1-journal'},
+    grmzk1:  {en: D + '/grmzk-1',         lv: D + '/lv/grmzk-1',        ru: D + '/ru/grmzk-1'},
+    lab:     {en: D + '/grmzk1-lab',      lv: D + '/lv/grmzk1-lab',     ru: D + '/ru/grmzk1-lab'},
+    atlas:   {en: D + '/grmzk-atlas',     lv: D + '/lv/grmzk-atlants',  ru: D + '/ru/grmzk-atlas'}
+  };
+  // the page "Take part" is still empty: set to true once it is published, and its link appears at the foot
+  var LAB_READY = false;
+
+  // interface texts; the title, the line under it and the intro come from the Pages tab of the sheet
+  var I18N = {
+    en: {sleeping: 'Sleeping', awakening: 'Awakening', awakened: 'Awakened', state: 'State: ', noPhoto: 'No photo record',
+      photo: 'Photo record', enlarge: 'Enlarge the photo', lang: 'Language', entries: 'Entries', legend: 'State of the node',
+      load1: 'Reading the entries', load2: 'Checking the dates', load3: 'Developing the images',
+      error: 'The log could not load its entries.', retry: 'Try again', title: 'Observation log', atlas: 'GRMZK Atlas', lab: 'Take part in the research'},
+    lv: {sleeping: 'Guļ', awakening: 'Mostas', awakened: 'Pamodusies', state: 'Stāvoklis: ', noPhoto: 'Fotofiksācijas nav',
+      photo: 'Fotofiksācija', enlarge: 'Palielināt attēlu', lang: 'Valoda', entries: 'Ieraksti', legend: 'Mezgla stāvoklis',
+      load1: 'Ierakstu lasīšana', load2: 'Datumu pārbaude', load3: 'Attēlu attīstīšana',
+      error: 'Žurnālam neizdevās ielādēt ierakstus.', retry: 'Mēģināt vēlreiz', title: 'Novērojumu žurnāls', atlas: 'GRMZK Atlants', lab: 'Piedalīties pētījumā'},
+    ru: {sleeping: 'Спит', awakening: 'Просыпается', awakened: 'Пробуждена', state: 'Состояние: ', noPhoto: 'Фотофиксации нет',
+      photo: 'Фотофиксация', enlarge: 'Увеличить снимок', lang: 'Язык', entries: 'Записи', legend: 'Состояние узла',
+      load1: 'Чтение записей', load2: 'Сверка дат', load3: 'Проявление снимков',
+      error: 'Журнал не смог загрузить записи.', retry: 'Попробовать ещё раз', title: 'Журнал наблюдений', atlas: 'Атлас ГРМЗК', lab: 'Участие в исследовании'}
+  };
+  function t(k){ var d = I18N[LANG]; return d[k] != null ? d[k] : I18N.en[k]; }
+  function $(id){ return document.getElementById(id); }
+  function make(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  // inside deviniska.com a link leads the whole page away, not the frame
+  function link(a, href){ a.href = href; if (EMBED) a.target = '_top'; return a; }
+
+  // ---- what does not wait for the data ----
+  document.title = 'GRMZK-1 — ' + t('title');
+  link($('back'), PAGES.grmzk1[LANG]);
+  $('lang').setAttribute('aria-label', t('lang'));
+  ['lv', 'en', 'ru'].forEach(function(l){
+    var a = make('a', '', l.toUpperCase());
+    a.hreflang = l; a.lang = l;
+    if (EMBED) link(a, PAGES.journal[l]); else a.href = location.pathname + (l === 'en' ? '' : '?lang=' + l);
+    if (l === LANG) a.setAttribute('aria-current', 'true');
+    $('lang').appendChild(a);
+  });
+
+  // ---- the height for the Embed block: deviniska.com stretches the frame to it ----
+  if (EMBED && window.parent !== window) {
+    var last = 0;
+    var tell = function(){
+      var h = Math.ceil($('wrap').getBoundingClientRect().height);
+      if (h && h !== last) { last = h; window.parent.postMessage({grmzkHeight: h}, '*'); }
+    };
+    if (window.ResizeObserver) new ResizeObserver(tell).observe($('wrap')); else setInterval(tell, 400);
+    window.addEventListener('load', tell);
+  }
+
+  // ---- data ----
+  function load(){
+    $('error').hidden = true;
+    $('calib').hidden = false; $('calib').classList.remove('done');
+    var dial = calibrate();
+    fetch(DATA_URL + '?view=journal' + (LANG !== 'en' ? '&lang=' + LANG : ''))
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){
+        if (!d || !d.entries || !d.stages) throw new Error('not the journal');
+        dial.finish(function(){ $('calib').hidden = true; show(d); });
+      })
+      .catch(function(){
+        dial.stop(); $('calib').hidden = true;
+        $('error-text').textContent = t('error'); $('retry').textContent = t('retry');
+        $('error').hidden = false;
+      });
+  }
+  $('retry').addEventListener('click', load);
+
+  function show(d){
+    var p = d.pages || {};
+    $('title').textContent = p['journal.title'] || t('title');
+    $('kicker').textContent = p['journal.kicker'] ? '· ' + p['journal.kicker'] + ' ·' : '';
+    String(p['journal.intro'] || '').split(/\n+/).forEach(function(s){ if (s.trim()) $('intro').appendChild(make('p', '', s.trim())); });
+    $('legend').setAttribute('aria-label', t('legend'));
+    ['sleeping', 'awakening', 'awakened'].forEach(function(s){
+      var li = make('li', s); li.appendChild(make('span', 'dot')); li.appendChild(make('span', '', t(s))); $('legend').appendChild(li);
+    });
+
+    $('scale').setAttribute('aria-label', t('entries'));
+    var n = 0;
+    d.stages.forEach(function(s){
+      var list = d.entries.filter(function(e){ return e.stage === s.code; });
+      if (!list.length) return;
+      var li = make('li', s.state), head = make('div', 'row head');
+      head.appendChild(make('span', 'when', s.period));
+      head.appendChild(make('span', 'rail'));
+      var h = make('div');
+      h.appendChild(make('h2', '', s.code + ' · ' + s.title));
+      h.appendChild(make('p', '', t('state') + t(s.state).toLowerCase()));
+      head.appendChild(h); li.appendChild(head);
+      var ol = make('ol');
+      list.forEach(function(e){ ol.appendChild(entry(e, s, n++)); });
+      li.appendChild(ol); $('scale').appendChild(li);
+    });
+
+    var more = [['GRMZK-1', PAGES.grmzk1[LANG]]];
+    if (LAB_READY) more.push([p['grmzk1.lab'] || t('lab'), PAGES.lab[LANG]]);
+    more.push([p['grmzk1.atlas'] || t('atlas'), EMBED ? PAGES.atlas[LANG] : '/' + (LANG === 'en' ? '' : '?lang=' + LANG)]);
+    more.forEach(function(m){ $('more').appendChild(link(make('a', '', m[0]), m[1])); });
+
+    $('main').hidden = false;
+    void $('main').offsetWidth;
+    $('wrap').classList.add('ready');
+
+    // the first entry is open, so it is clear what a point does; an address with a date opens that entry
+    var asked = !EMBED && /^#\d{4}-\d{2}-\d{2}$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    var first = asked || $('scale').querySelector('.entry');
+    if (first) first.toggleEntry(true);
+    if (asked) asked.scrollIntoView({block: 'center'});
+  }
+
+  function entry(e, stage, i){
+    var li = make('li', 'row entry'), when = e.date ? e.date.split('-').reverse().join('.') : stage.period;
+    if (e.date && !document.getElementById(e.date)) li.id = e.date;
+    li.style.setProperty('--d', (-(i * 1.7) % 11).toFixed(1) + 's');       // the waves do not beat in step
+    li.appendChild(make('span', 'when', when));
+    var rail = make('span', 'rail'), node = make('button', 'node');
+    node.type = 'button'; node.tabIndex = -1; node.setAttribute('aria-hidden', 'true');
+    node.appendChild(make('span', 'dot')); rail.appendChild(node); li.appendChild(rail);
+
+    var cell = make('div'), name = make('button', 'name', e.title), body = make('div', 'body'), inner = make('div');
+    name.type = 'button'; name.setAttribute('aria-expanded', 'false');
+    inner.id = 'e' + i; name.setAttribute('aria-controls', inner.id);
+    String(e.text || '').split(/\n+/).forEach(function(s){ if (s.trim()) inner.appendChild(make('p', '', s.trim())); });
+    var shots = make('div', 'shots');
+    inner.appendChild(shots); body.appendChild(inner); cell.appendChild(name); cell.appendChild(body); li.appendChild(cell);
+
+    var filled = false;
+    function fill(){                                                        // photos load only when the entry is opened
+      filled = true;
+      if (!e.photos || !e.photos.length) { shots.appendChild(make('span', 'none', t('noPhoto'))); return; }
+      e.photos.forEach(function(url){
+        var b = make('button', 'shot'), img = make('img');
+        b.type = 'button'; b.setAttribute('aria-label', t('enlarge')); b.setAttribute('aria-pressed', 'false');
+        img.alt = t('photo') + ', ' + when + ': ' + e.title; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+        img.addEventListener('load', function(){
+          b.style.setProperty('--full', img.naturalWidth + 'px');
+          if (img.naturalWidth > img.naturalHeight) b.classList.add('wide');
+        });
+        img.addEventListener('error', function(){ b.replaceWith(make('span', 'none', t('noPhoto'))); });
+        img.src = url;
+        b.addEventListener('click', function(){ b.setAttribute('aria-pressed', String(b.classList.toggle('big'))); });
+        b.appendChild(img); shots.appendChild(b);
+      });
+    }
+    li.toggleEntry = function(open){
+      if (open === undefined) open = !li.classList.contains('open');
+      if (open && !filled) fill();
+      li.classList.toggle('open', open);
+      name.setAttribute('aria-expanded', String(open));
+      if (open && !EMBED && li.id && history.replaceState && $('wrap').classList.contains('used')) history.replaceState(null, '', '#' + li.id);
+    };
+    function click(){ $('wrap').classList.add('used'); li.toggleEntry(); }
+    name.addEventListener('click', click); node.addEventListener('click', click);
+    return li;
+  }
+
+  // The percentage is staged, not measured, as in the atlas: it slows down and closes to 100 once the data is in.
+  function calibrate(){
+    var el = $('calib'), arc = el.querySelector('.arc'), rings = el.querySelectorAll('.rings circle'), C = 2 * Math.PI * 58;
+    var MIN = 1800, FIN = 600, TAU = 2000, t0 = performance.now(), ready = null, finAt = null, from = 0, then = null, off = false, phase = 0;
+    var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    arc.style.strokeDasharray = C;
+    function staged(ms){ return 95 * (1 - Math.exp(-ms / TAU)); }
+    function frame(now){
+      if (off) return;
+      var ms = now - t0, p;
+      if (ready !== null && finAt === null && ms >= Math.max(ready, MIN - FIN)) { finAt = ms; from = staged(ms); }
+      if (finAt !== null) { var k = Math.min(1, (ms - finAt) / FIN); p = from + (100 - from) * (1 - Math.pow(1 - k, 3)); } else p = staged(ms);
+      $('pct').textContent = Math.floor(p);
+      arc.style.strokeDashoffset = C * (1 - p / 100);
+      var ph = p < 34 ? 1 : p < 67 ? 2 : 3;
+      if (ph !== phase) { phase = ph; $('phase').textContent = t('load' + ph); }
+      if (!still) {
+        var w = el.clientWidth, h = el.clientHeight, cy = h / 2 - 18, R = w / 2;
+        rings.forEach(function(c, i){
+          var f = (ms / 2600 + i / 3) % 1;
+          c.setAttribute('cx', w / 2); c.setAttribute('cy', cy); c.setAttribute('r', 66 + Math.max(0, R - 66) * f);
+          c.style.opacity = String((1 - f) * .9);
+        });
+      }
+      if (finAt !== null && ms - finAt >= FIN) { off = true; el.classList.add('done'); setTimeout(then, 380); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return {finish: function(fn){ then = fn; ready = performance.now() - t0; }, stop: function(){ off = true; }};
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

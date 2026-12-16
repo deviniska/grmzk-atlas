@@ -70,3 +70,20 @@ moved freely; an empty translated cell falls back to English. Photos come only f
 the old `Photo links`, `Photo refs` and `Grmzk index` columns were removed on 2026-11-27 (a full copy of the sheet before the cleanup is in Drive).
 `?mode=resonance` opens the map straight in Resonance. Until the first switch, a wave runs from the switch every few seconds;
 the browser remembers the first switch (`localStorage`).
+
+## GRMZK-1 observation log: `journal/`
+
+`journal/index.html` is the whole page in one file, no build step: grmzk.com/journal/ (`?lang=ru`, `?lang=lv`, `#2026-10-13` opens that entry).
+The entries, periods and page texts come from the **Journal**, **Stages** and **Pages** tabs through the same web app, `?view=journal` (`apps-script/Journal.gs`);
+only rows with `Show = yes` are sent. Photos come from the *GRMZK-1 photos* folder on Google Drive, named by the date of the entry: `2026-09-23.jpg`, then `2026-09-23b.jpg`.
+A photo loads when its entry is opened; a click brings it to full size, never larger than the file.
+The photos already carry the survey layer (grid, marks, data strip); the script that draws it is kept in the deviniska.com project (`photo-layer/`).
+
+On deviniska.com the page is embedded with `?embed&lang=..` and reports its height, so the frame has no scroll of its own. The code of the Embed block:
+
+```
+<iframe id="grmzk" src="https://grmzk.com/journal/?embed&lang=ru" title="GRMZK-1" style="display:block;width:100%;height:2400px;border:0"></iframe>
+<script>addEventListener('message',function(e){if(e.origin==='https://grmzk.com'&&e.data&&e.data.grmzkHeight)document.getElementById('grmzk').style.height=e.data.grmzkHeight+'px'})</script>
+```
+
+`LAB_READY` in the page turns on the link to "Take part in the research" once that page is published.
