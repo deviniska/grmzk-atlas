@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GRMZK-1 — Observation log</title>
 <meta name="description" content="GRMZK-1: field journal of a ferrite life form. Entries of the research group in order of observation.">
+<!-- search engines: this page counts as a part of deviniska.com, where it is embedded, and not as a page of its own -->
+<meta name="googlebot" content="noindex,indexifembedded">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -106,15 +108,15 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:400}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* the enlarged photo. It grows out of the circle of its entry and stays until another one is chosen: nothing to close.
-   A click straightens it into the whole photo with its survey layer */
-.view{position:absolute;left:0;top:0;width:calc(50% - var(--off));--off:168px;transition:top .3s ease,opacity .18s}
+   When the mouse stays a little longer, or at a click, it straightens into the whole photo with its survey layer */
+.view{position:absolute;left:0;top:0;width:calc(50% - var(--off));--off:168px;transition:top .6s ease,opacity .18s}
 .view.out{opacity:0;pointer-events:none}
-.lens{all:unset;box-sizing:border-box;position:relative;display:block;width:100%;border-radius:50%;border:1px solid var(--soft);margin:0 auto;background:var(--page);cursor:zoom-in;transition:height .3s ease,border-radius .3s ease}
+.lens{all:unset;box-sizing:border-box;position:relative;display:block;width:100%;border-radius:50%;border:1px solid var(--soft);margin:0 auto;background:var(--page);cursor:zoom-in;transition:height .6s ease,border-radius .6s ease}
 .awakening .lens{border-color:var(--wine)}
 .awakened .lens{border:4px solid var(--wine)}
 .lens:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
-.lens .pane{position:absolute;inset:5px;border-radius:50%;overflow:hidden;background:#F3F3F2;transition:border-radius .3s ease,inset .3s ease}
-.lens img{position:absolute;max-width:none;height:auto;opacity:0;transition:width .3s ease,left .3s ease,top .3s ease,opacity .25s}
+.lens .pane{position:absolute;inset:5px;border-radius:50%;overflow:hidden;background:#F3F3F2;transition:border-radius .6s ease,inset .6s ease}
+.lens img{position:absolute;max-width:none;height:auto;opacity:0;transition:width .6s ease,left .6s ease,top .6s ease,opacity .25s}
 .lens img.in{opacity:1}
 .awakening .lens::before,.awakened .lens::before,.awakened .lens::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--wine);opacity:0;pointer-events:none;animation:wave-big 11s ease-out infinite}
 .awakened .lens::before,.awakened .lens::after{inset:-4px;animation-duration:6s}
@@ -210,16 +212,16 @@ html.embed .foot{display:none}
   var DATA_URL = 'https://script.google.com/macros/s/AKfycbwFpcSa0P3ZeaCv4buF37IGu3103luG7b7xjF5LoSfDrEjxjTEiICeUvJi9A-wVCS7j/exec';
   var LANG = window.LANG, EMBED = window.EMBEDDED;
 
-  // the pages of deviniska.com
+  // the pages of the project: their addresses on deviniska.com and here
   var D = 'https://deviniska.com';
   var PAGES = {
-    journal: {en: D + '/grmzk-1-journal', lv: D + '/lv/grmzk1-journal', ru: D + '/ru/grmzk1-journal'},
-    grmzk1:  {en: D + '/grmzk-1',         lv: D + '/lv/grmzk-1',        ru: D + '/ru/grmzk-1'},
-    lab:     {en: D + '/grmzk1-lab',      lv: D + '/lv/grmzk1-lab',     ru: D + '/ru/grmzk1-lab'},
-    atlas:   {en: D + '/grmzk-atlas',     lv: D + '/lv/grmzk-atlants',  ru: D + '/ru/grmzk-atlas'}
+    journal: {en: D + '/grmzk-1-journal', lv: D + '/lv/grmzk1-journal', ru: D + '/ru/grmzk1-journal', here: '/journal/'},
+    grmzk1:  {en: D + '/grmzk-1',         lv: D + '/lv/grmzk-1',        ru: D + '/ru/grmzk-1',        here: '/grmzk-1/'},
+    lab:     {en: D + '/grmzk1-lab',      lv: D + '/lv/grmzk1-lab',     ru: D + '/ru/grmzk1-lab',     here: '/lab/'},
+    atlas:   {en: D + '/grmzk-atlas',     lv: D + '/lv/grmzk-atlants',  ru: D + '/ru/grmzk-atlas',    here: '/'}
   };
-  // the page "Take part" is still empty: set to true once it is published, and its link appears at the foot
-  var LAB_READY = false;
+  // false takes the link to the page "Take part" away from the foot
+  var LAB_READY = true;
 
   // interface texts; the title, the line under it and the intro come from the Pages tab of the sheet
   var I18N = {
@@ -240,7 +242,12 @@ html.embed .foot{display:none}
   function $(id){ return document.getElementById(id); }
   function make(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   // inside deviniska.com a link leads the whole page away, not the frame
-  function link(a, href){ a.href = href; if (EMBED) a.target = '_top'; return a; }
+  function to(a, page, lang){
+    lang = lang || LANG;
+    a.href = EMBED ? PAGES[page][lang] : PAGES[page].here + (lang === 'en' ? '' : '?lang=' + lang);
+    if (EMBED) a.target = '_top';
+    return a;
+  }
 
   // the stems, one after another, in px of the wide page; 0 puts the circle on the rail itself.
   // Neighbours must differ by 50 or more, or the circles touch
@@ -260,12 +267,12 @@ html.embed .foot{display:none}
 
   // ---- what does not wait for the data ----
   document.title = 'GRMZK-1 — ' + t('title');
-  link($('back'), PAGES.grmzk1[LANG]);
+  to($('back'), 'grmzk1');
   $('lang').setAttribute('aria-label', t('lang'));
   ['lv', 'en', 'ru'].forEach(function(l){
     var a = make('a', '', l.toUpperCase());
     a.hreflang = l; a.lang = l;
-    if (EMBED) link(a, PAGES.journal[l]); else a.href = location.pathname + (l === 'en' ? '' : '?lang=' + l);
+    to(a, 'journal', l);
     if (l === LANG) a.setAttribute('aria-current', 'true');
     $('lang').appendChild(a);
   });
@@ -327,10 +334,10 @@ html.embed .foot{display:none}
       li.appendChild(ol); $('scale').appendChild(li);
     });
 
-    var more = [['GRMZK-1', PAGES.grmzk1[LANG]]];
-    if (LAB_READY) more.push([p['grmzk1.lab'] || t('lab'), PAGES.lab[LANG]]);
-    more.push([p['grmzk1.atlas'] || t('atlas'), EMBED ? PAGES.atlas[LANG] : '/' + (LANG === 'en' ? '' : '?lang=' + LANG)]);
-    more.forEach(function(m){ $('more').appendChild(link(make('a', '', m[0]), m[1])); });
+    var more = [['GRMZK-1', 'grmzk1']];
+    if (LAB_READY) more.push([p['grmzk1.lab'] || t('lab'), 'lab']);
+    more.push([p['grmzk1.atlas'] || t('atlas'), 'atlas']);
+    more.forEach(function(m){ $('more').appendChild(to(make('a', '', m[0]), m[1])); });
 
     $('main').hidden = false;
     void $('main').offsetWidth;
@@ -361,10 +368,10 @@ html.embed .foot{display:none}
 
     li.look = function(){ look(li, {when: when, title: e.title, text: text, photos: e.photos || [], focus: FOCUS[e.date] || NEAR, state: stage.state, dot: dot}); };
     // the mouse only has to pause on a circle or a title; a short wait keeps the photos from flickering as it passes by
-    var wait = 0;
+    var wait = 0;                                                          // and if it stays longer, the circle opens into the whole photo
     [node, name].forEach(function(el){
-      el.addEventListener('pointerenter', function(ev){ if (ev.pointerType !== 'touch' && WIDE.matches) { clearTimeout(wait); wait = setTimeout(li.look, 90); } });
-      el.addEventListener('pointerleave', function(){ clearTimeout(wait); });
+      el.addEventListener('pointerenter', function(ev){ if (ev.pointerType !== 'touch' && WIDE.matches) { clearTimeout(wait); wait = setTimeout(li.look, PAUSE); if (now && now.li === li) now.stay(true); } });
+      el.addEventListener('pointerleave', function(){ clearTimeout(wait); if (now && now.li === li) now.stay(false); });
       el.addEventListener('click', function(ev){
         ev.stopPropagation(); clearTimeout(wait);
         if (now && now.li === li) now.whole(); else li.look();
@@ -376,6 +383,7 @@ html.embed .foot{display:none}
   }
 
   // ---- the enlarged photo ----
+  var PAUSE = 90, UNFOLD = 1300;                                           // ms: to open the circle; then, if the mouse is still there, the whole photo
   var WIDE = matchMedia('(min-width:900px)'), STILL = matchMedia('(prefers-reduced-motion:reduce)'), now = null;
 
   function look(li, e){
@@ -429,7 +437,15 @@ html.embed .foot{display:none}
     }
 
     li.classList.add('active'); $('field').classList.add('open');
-    now = {li: li, view: view, place: place, whole: function(){
+    var timer = 0;
+    function stay(on){
+      clearTimeout(timer);
+      if (on && !whole) timer = setTimeout(function(){ if (!now || now.view !== view || whole) return; if (dims) now.whole(); else stay(true); }, UNFOLD);
+    }
+    view.addEventListener('pointerenter', function(ev){ if (ev.pointerType !== 'touch') stay(true); });
+    view.addEventListener('pointerleave', function(ev){ if (ev.pointerType !== 'touch') stay(false); });
+    now = {li: li, view: view, stay: stay, whole: function(){
+      clearTimeout(timer);
       if (!dims) return;
       whole = !whole;
       lens.classList.toggle('whole', whole); lens.setAttribute('aria-pressed', String(whole));
@@ -469,6 +485,7 @@ html.embed .foot{display:none}
     }
     view.style.visibility = 'hidden';
     place(size, true);
+    stay(true);
   }
 
   function shut(){

@@ -71,22 +71,36 @@ the old `Photo links`, `Photo refs` and `Grmzk index` columns were removed on 20
 `?mode=resonance` opens the map straight in Resonance. Until the first switch, a wave runs from the switch every few seconds;
 the browser remembers the first switch (`localStorage`).
 
-## GRMZK-1 observation log: `journal/`
+## GRMZK-1: `grmzk-1/`, `journal/`, `lab/`
 
-`journal/index.html` is the whole page in one file, no build step: grmzk.com/journal/ (`?lang=ru`, `?lang=lv`, `#2026-10-13` opens that entry).
-The entries, periods and page texts come from the **Journal**, **Stages** and **Pages** tabs through the same web app, `?view=journal` (`apps-script/Journal.gs`);
-only rows with `Show = yes` are sent. Photos come from the *GRMZK-1 photos* folder on Google Drive, named by the date of the entry: `2026-09-23.jpg`, then `2026-09-23b.jpg`.
-Every entry hangs on the scale as a round preview of its photo: the stems have different lengths (`STEMS`) only so that large circles fit on a dense scale;
-the ring around the circle is the state of the node. `FOCUS` says which place of the photo the circle shows; a new date that is not listed there gets the middle of its photo.
-Nothing is open at first and the scale never moves. When the mouse pauses on a circle or a title, the circle grows into the empty left half, with the text of the entry under it,
-and stays until another one is chosen; a click straightens it into the whole photo with its survey layer. On a narrow screen a tap opens it over the scale, a tap anywhere or a scroll puts it back.
-The photos already carry the survey layer (grid, marks, data strip); the script that draws it is kept in the deviniska.com project (`photo-layer/`).
+The author's own project, apart from the atlas: the map treats GRMZK-1 as one object among equals and links to it only through the source in its card.
+Its public pages are on deviniska.com; these files are what is embedded there. Each page is one file with no build step
+(`?lang=ru`, `?lang=lv`, English by default) and also opens on its own for checking, kept out of search results.
 
-On deviniska.com the page is embedded with `?embed&lang=..` and reports its height, so the frame has no scroll of its own. The code of the Embed block:
+| File | On deviniska.com |
+| --- | --- |
+| `grmzk-1/index.html` | `/grmzk-1`, `/lv/grmzk-1`, `/ru/grmzk-1` |
+| `journal/index.html` | `/grmzk-1-journal`, `/lv/grmzk1-journal`, `/ru/grmzk1-journal` |
+| `lab/index.html` | `/grmzk1-lab`, `/lv/grmzk1-lab`, `/ru/grmzk1-lab` |
+
+Texts, entries and periods come from the **Pages**, **Journal** and **Stages** tabs through the same web app, `?view=journal` (`apps-script/Journal.gs`); changes show within 10 minutes.
+Photos come from the *GRMZK-1 photos* folder on Google Drive: `2026-09-23.jpg`, then `2026-09-23b.jpg` for an entry, `grmzk1.jpg`, `grmzk1b.jpg`... for the GRMZK-1 page. The take-part page has no photos.
+
+**GRMZK-1.** The round photo is `grmzk1.jpg`; `grmzk1b.jpg` and on are her answers to a touch: the light spreads from the touched place, each time another one, and fades when the hand is gone.
+A line of `grmzk1.text` that starts with `>` is the main sentence.
+
+**Journal.** Only rows with `Show = yes` are sent; `#2026-10-13` opens that entry. Every entry hangs on the scale as a round preview of its photo: the stems have different lengths (`STEMS`)
+only so that large circles fit on a dense scale; the ring around the circle is the state of the node. `FOCUS` says which place of the photo the circle shows; a new date that is not listed there gets the middle of its photo.
+Nothing is open at first and the scale never moves. When the mouse pauses on a circle (`PAUSE`), it grows into the empty left half with the text of the entry under it; if the mouse stays (`UNFOLD`), the circle opens
+into the whole photo with its survey layer. On a narrow screen a tap opens it over the scale, a tap anywhere or a scroll puts it back.
+The script that draws the survey layer on the photos is kept in the deviniska.com project (`photo-layer/`).
+
+**Take part.** About the artefact: a thing with an NFC tag that is brought to the crescent on her round panel. The panel is a drawing inside the page (SVG, traced from the original graphic, the codes of the rays are exact).
+Only the crescent is animated, 7 seconds a cycle: a signal runs from the star along the line, the crescent lights up and gives off two waves, then a pause. With animations switched off in the system it is simply lit. The order button appears when `lab.order` (the address of a shop or an e-mail) is filled; `lab.when` is the small line about the sale.
+
+Inside deviniska.com (`?embed`) a page reports its height, so the frame has no scroll of its own. The code of the Embed block (change the folder and `lang`):
 
 ```
-<iframe id="grmzk" src="https://grmzk.com/journal/?embed&lang=ru" title="GRMZK-1" style="display:block;width:100%;height:2400px;border:0"></iframe>
+<iframe id="grmzk" src="https://grmzk.com/journal/?embed&lang=ru" title="GRMZK-1" style="display:block;width:100%;height:1400px;border:0"></iframe>
 <script>addEventListener('message',function(e){if(e.origin==='https://grmzk.com'&&e.data&&e.data.grmzkHeight)document.getElementById('grmzk').style.height=e.data.grmzkHeight+'px'})</script>
 ```
-
-`LAB_READY` in the page turns on the link to "Take part in the research" once that page is published.

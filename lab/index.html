@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRMZK-1 — Take part in the research</title>
+<meta name="description" content="GRMZK-1: an artefact with a tag that she recognises. It is brought to the crescent on her map of stars, and she answers.">
+<!-- search engines: this page counts as a part of deviniska.com, where it is embedded, and not as a page of its own -->
+<meta name="googlebot" content="noindex,indexifembedded">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+// GRMZK-1: take part in the research. One file, no build step.
+// ?embed: inside deviniska.com; without it the page stands on its own. ?lang=lv / ?lang=ru, English by default.
+window.EMBEDDED = /[?&]embed(=|&|$)/.test(location.search);
+window.LANG = (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1];
+document.documentElement.className = window.EMBEDDED ? 'embed' : 'solo';
+document.documentElement.lang = window.LANG;
+</script>
+<style>
+:root{--page:#ffffff;--ink:#1D1E20;--muted:#4A4A43;--soft:#8A8A82;--line:#D9D9D4;--wine:#651C2A}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font:400 16px/24px Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--wine)}
+a:focus-visible,button:focus-visible{outline:1px solid var(--wine);outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 40px}
+html.embed .wrap{padding:8px 20px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:30px}
+.back{display:inline-flex;align-items:center;gap:10px;font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.lang{display:flex;gap:6px}
+.lang a{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);font-size:11px;line-height:1;letter-spacing:.05em;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.lang a:hover,.lang a[aria-current]{background:var(--ink);color:var(--page)}
+.texts{opacity:0;transition:opacity .6s}
+.ready .texts{opacity:1}
+header{margin-top:40px;text-align:center}
+html.embed header{margin-top:24px}
+h1{margin:0;font-size:48px;line-height:1.1;font-weight:400}
+.kicker{margin:14px 0 0;min-height:18px;font-size:12px;line-height:18px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+figcaption{margin-top:26px;min-height:18px;text-align:center;font-size:13px;line-height:18px;color:var(--muted)}
+
+/* the round window; while the page loads, its rim is the calibration dial */
+.ring{position:relative;aspect-ratio:1}
+.dial{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);transition:opacity .6s}
+.dial circle{fill:none}
+.dial .track{stroke:var(--line);stroke-width:.25}
+.dial .arc{stroke:var(--wine);stroke-width:.9}
+.count{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s}
+.count .pct{font:300 44px/1 Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.count small{font-size:.5em;margin-left:2px;color:var(--muted)}
+.count .phase{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ready .dial,.ready .count{opacity:0;pointer-events:none}
+.error{margin:40px 0;text-align:center;color:var(--muted)}
+.error button{all:unset;cursor:pointer;margin-top:16px;background:var(--wine);color:#fff;padding:12px 24px;font-size:15px;line-height:20px}
+.foot{margin-top:56px;text-align:center;font-size:12px;line-height:16px;letter-spacing:.04em;color:#6E6E66}
+html.embed .foot{display:none}
+.intro{margin:24px auto 0;max-width:560px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:72px;align-items:start;margin-top:64px}
+figure{margin:0;order:2}
+
+/* the map from her round panel: wine field, white lines. A signal runs from the star along the line into the crescent,
+   the crescent lights up and gives off a wave; then a pause */
+.panel{position:absolute;inset:0;border-radius:50%;border:4px solid var(--wine);opacity:0;transition:opacity .8s}
+.ready .panel{opacity:1}
+.map{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);border-radius:50%;background:var(--wine);overflow:hidden}
+.map .lines{fill:none;stroke:#fff;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.map .signal{fill:#fff;opacity:0}
+.map .crescent{fill:#fff;fill-opacity:0}
+.map .wave{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform-origin:1356.1px 340.8px}
+/* the cycle starts when the page has opened */
+.ready .signal{animation:signal 7s linear .8s infinite}
+.ready .crescent{animation:light 7s ease-out .8s infinite}
+.ready .wave{animation:spread 7s ease-out .8s infinite}
+.ready .wave+.wave{animation-name:spread2}
+@keyframes signal{0%{opacity:0;transform:translateX(0)}3%{opacity:1}26%{opacity:1}29%,100%{opacity:0;transform:translateX(433px)}}
+@keyframes light{0%,25%{fill-opacity:0}31%{fill-opacity:1}45%{fill-opacity:1}85%,100%{fill-opacity:0}}
+@keyframes spread{0%,29%{opacity:0;transform:scale(1)}30%{opacity:.75}68%,100%{opacity:0;transform:scale(2.1)}}
+@keyframes spread2{0%,38%{opacity:0;transform:scale(1)}39%{opacity:.55}80%,100%{opacity:0;transform:scale(2.1)}}
+
+/* the steps: the same scale as in the journal, from sleeping to awakened */
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:24px}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed var(--soft)}
+.awakening .rail::before{border-left:1px solid var(--ink)}
+.awakened .rail::before{border-left:2px solid var(--wine);margin-left:-.5px}
+.steps li:first-child .rail::before{top:22px}
+.steps li:last-child .rail::before{bottom:auto;height:22px}
+.dot{position:absolute;left:50%;top:14px;margin-left:-8px;width:16px;height:16px;border-radius:50%;border:1px solid var(--soft);background:var(--page)}
+.awakening .dot{border-color:var(--wine)}
+.awakened .dot{border:3px solid var(--wine)}
+.awakening .dot::before,.awakened .dot::before,.awakened .dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--wine);opacity:0;pointer-events:none;animation:wave 11s ease-out infinite}
+.awakened .dot::before,.awakened .dot::after{inset:-3px;animation-duration:6s}
+.awakened .dot::after{animation-delay:3s}
+.step{padding:8px 0 44px}
+.steps li:last-child .step{padding-bottom:8px}
+.step h2{margin:0;font-size:22px;line-height:28px;font-weight:400}
+.step p{margin:10px 0 0;line-height:1.6}
+.step .btn{display:inline-block;margin-top:16px;background:var(--wine);color:#fff;padding:12px 24px;font-size:15px;line-height:20px;letter-spacing:.02em}
+.step .btn:hover{background:var(--ink);color:#fff}
+.step .when{font-size:13px;line-height:18px;color:var(--muted)}
+.more{margin-top:64px;display:flex;justify-content:center;gap:12px 40px;flex-wrap:wrap;font-size:15px;line-height:20px}
+
+@media (max-width:860px){
+  .two{grid-template-columns:minmax(0,1fr);gap:48px;margin-top:40px}
+  figure{order:0;width:100%;max-width:440px;margin:0 auto}
+}
+@media (max-width:640px){
+  .wrap{padding:24px 16px 32px}
+  html.embed .wrap{padding:4px 4px 20px}
+  h1{font-size:34px}
+  .steps li{grid-template-columns:32px minmax(0,1fr);column-gap:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dot::before,.dot::after,.ready .signal,.ready .wave{animation:none!important}
+  .ready .crescent{animation:none;fill-opacity:1}
+  .texts,.panel{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="top">
+    <a class="back" id="back"><span aria-hidden="true">←</span>GRMZK-1</a>
+    <nav class="lang" id="lang"></nav>
+  </div>
+  <header>
+    <h1 id="title"></h1>
+    <p class="kicker texts" id="kicker"></p>
+    <p class="intro texts" id="intro"></p>
+  </header>
+  <main>
+    <div class="error" id="error" role="alert" hidden><div id="error-text"></div><button type="button" id="retry"></button></div>
+    <div class="two">
+      <figure>
+        <div class="ring">
+          <svg class="dial" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="49.5"/><circle class="arc" id="arc" cx="50" cy="50" r="49.5" pathLength="100"/></svg>
+          <div class="count" aria-hidden="true"><span class="pct"><span id="pct">0</span><small>%</small></span><span class="phase" id="phase"></span></div>
+          <div class="panel" id="panel" role="img">
+            <svg class="map" viewBox="653.8 -33.4 869.1 869.1" aria-hidden="true">
+              <circle class="wave" cx="1356.1" cy="340.8" r="120.5"/><circle class="wave" cx="1356.1" cy="340.8" r="120.5"/>
+              <g class="lines"><path d="M977.7 308.2L986.7 307.3M977.1 301.8L986.0 300.8M976.4 295.3L985.3 294.4M975.7 288.9L984.6 287.9M979.5 282.6L979.4 281.4M978.8 276.1L978.7 274.9M978.2 269.7L978.0 268.5M972.9 263.1L981.9 262.1M972.3 256.6L981.2 255.7M976.1 250.3L976.0 249.1M970.9 243.7L979.8 242.8M970.2 237.3L979.1 236.3M974.0 230.9L973.9 229.7M968.8 224.4L977.8 223.4M968.1 217.9L977.1 217.0M972.0 211.6L971.9 210.4M971.3 205.1L971.2 203.9M966.1 198.5L975.0 197.6M969.9 192.2L969.8 191.0M964.7 185.6L973.7 184.7M968.6 179.3L968.4 178.1M963.3 172.7L972.3 171.8M967.2 166.4L967.1 165.2M966.5 160.0L966.4 158.8M961.3 153.4L970.2 152.4M960.6 146.9L969.5 146.0M959.9 140.5L968.9 139.5M1005.4 313.8L1011.9 320.0M1012.7 312.6L1013.6 311.8M1014.5 304.4L1020.9 310.6M1019.0 299.7L1025.5 305.9M1026.4 298.6L1027.2 297.7M1030.9 293.9L1031.7 293.0M1032.6 285.6L1039.1 291.9M1040.0 284.5L1040.8 283.6M1044.5 279.8L1045.3 278.9M1046.2 271.5L1052.7 277.8M1050.8 266.8L1057.2 273.1M1058.1 265.7L1058.9 264.8M1062.7 261.0L1063.5 260.1M1067.2 256.3L1068.0 255.4M1068.9 248.0L1075.4 254.3M1076.3 246.9L1077.1 246.0M1078.0 238.6L1084.5 244.9M1085.3 237.5L1086.2 236.6M1087.1 229.2L1093.5 235.5M1091.6 224.5L1098.1 230.8M1096.1 219.8L1102.6 226.1M1103.5 218.7L1104.3 217.8M1105.2 210.5L1111.7 216.7M1109.7 205.8L1116.2 212.0M1117.1 204.6L1117.9 203.8M1118.8 196.4L1125.3 202.6M1123.3 191.7L1129.8 197.9M1127.9 187.0L1134.4 193.2M1132.4 182.3L1138.9 188.5M952.6 335.3L955.2 326.7M949.1 329.5L948.0 329.2M941.8 332.0L944.4 323.4M936.4 330.4L939.1 321.8M932.9 324.6L931.8 324.3M927.5 323.0L926.4 322.6M920.2 325.4L922.9 316.8M914.9 323.8L917.5 315.2M909.5 322.1L912.1 313.5M906.0 316.4L904.8 316.0M898.7 318.8L901.3 310.2M893.3 317.2L895.9 308.6M889.8 311.4L888.6 311.1M882.5 313.9L885.1 305.3M879.0 308.1L877.8 307.8M871.7 310.6L874.3 302.0M868.2 304.8L867.1 304.5M860.9 307.3L863.6 298.7M857.4 301.5L856.3 301.2M850.1 304.0L852.8 295.4M844.7 302.4L847.4 293.8M839.4 300.7L842.0 292.1M834.0 299.1L836.6 290.5M830.5 293.3L829.3 292.9M825.1 291.6L823.9 291.3M819.7 290.0L818.5 289.6M812.4 292.5L815.0 283.9M808.9 286.7L807.7 286.3M801.6 289.2L804.2 280.6M796.2 287.5L798.8 278.9M961.0 363.3L955.8 355.9M955.3 367.3L950.1 359.9M949.6 371.3L944.4 363.9M943.9 375.3L938.7 367.9M936.1 375.2L935.1 375.9M930.4 379.2L929.4 379.9M924.7 383.2L923.7 383.9M921.1 391.2L915.9 383.9M915.4 395.2L910.2 387.9M909.7 399.2L904.5 391.9M904.0 403.2L898.8 395.9M898.3 407.2L893.1 399.9M892.6 411.2L887.4 403.9M884.8 411.2L883.8 411.9M879.1 415.2L878.1 415.9M873.3 419.2L872.4 419.9M869.7 427.2L864.6 419.9M864.0 431.2L858.9 423.8M858.3 435.2L853.2 427.8M852.6 439.2L847.5 431.8M846.9 443.2L841.8 435.8M839.1 443.2L838.1 443.9M833.4 447.2L832.4 447.9M827.7 451.2L826.7 451.9M822.0 455.2L821.0 455.9M818.4 463.2L813.2 455.8M810.6 463.2L809.6 463.9M807.0 471.2L801.8 463.8M799.2 471.2L798.2 471.8M795.6 479.2L790.4 471.8M1009.5 364.0L1002.4 369.5M1015.3 371.4L1008.2 376.9M1021.1 378.7L1014.0 384.3M1026.8 386.1L1019.7 391.7M1028.7 395.8L1029.4 396.7M1034.4 403.2L1035.2 404.1M1044.1 408.2L1037.0 413.8M1046.0 417.9L1046.7 418.9M1055.7 423.0L1048.6 428.5M1061.4 430.4L1054.3 435.9M1067.2 437.8L1060.1 443.3M1073.0 445.1L1065.9 450.7M1078.7 452.5L1071.6 458.0M1080.6 462.2L1081.3 463.1M1086.3 469.6L1087.1 470.5M1092.1 476.9L1092.8 477.9M1101.8 482.0L1094.7 487.6M1107.5 489.4L1100.4 494.9M1113.3 496.8L1106.2 502.3M1115.2 506.4L1115.9 507.4M1124.8 511.5L1117.7 517.1M1126.7 521.2L1127.4 522.1M1132.5 528.6L1133.2 529.5M1138.2 536.0L1139.0 536.9M1147.9 541.0L1140.8 546.6M1153.7 548.4L1146.6 553.9M1159.4 555.8L1152.3 561.3M1165.2 563.2L1158.1 568.7M1167.0 572.8L1167.8 573.8"/>
+<path d="M985.6 317.2L989.0 332.4L1002.1 324.1L993.8 337.2L1009.0 340.6L993.8 344.0L1002.1 357.1L989.0 348.8L985.6 364.0L982.2 348.8L969.1 357.1L977.4 344.0L962.2 340.6L977.4 337.2L969.1 324.1L982.2 332.4ZM932.6 594H963M947.8 602V609.5M914.7 568.8V577M914.7 592.6V600.7M981 572.2V580.6M981 592.6V600.7"/>
+<circle cx="960.4" cy="101.1" r="24.2"/><circle cx="1164.9" cy="155.1" r="27.2"/><circle cx="751.5" cy="269.2" r="33.3"/><circle cx="748.6" cy="506.7" r="39.3"/><circle cx="1195.2" cy="608.9" r="30.2"/><circle cx="914.6" cy="594" r="18"/><circle cx="981" cy="594" r="18"/><circle cx="914.7" cy="580.4" r="3.2"/><circle cx="914.7" cy="589.4" r="3.2"/><circle cx="981" cy="569" r="3.2"/><circle cx="981" cy="589.4" r="3.2"/>
+<path d="M1016.3 340.8H1449"/>
+<path class="crescent" d="M1238.7 313.7 A120.5 120.5 0 1 1 1238.7 367.9 L1253.4 364.5 A105.4 105.4 0 1 0 1253.4 317.1 Z"/></g>
+              <circle class="signal" cx="1016" cy="340.8" r="7"/>
+            </svg>
+          </div>
+        </div>
+        <figcaption class="texts" id="caption"></figcaption>
+      </figure>
+      <ol class="steps texts" id="steps"></ol>
+    </div>
+    <nav class="more texts" id="more"></nav>
+  </main>
+  <footer class="foot"><a href="https://deviniska.com">deviniska.com</a></footer>
+</div>
+<script>
+(function(){
+  var PAGE = 'lab';
+  var I18N = {
+    en: {lang: 'Language', phase1: 'Searching for signals', phase2: 'Calibrating resonance', error: 'The page could not load its texts.', retry: 'Try again',
+      title: 'Take part in the research'},
+    lv: {lang: 'Valoda', phase1: 'Signālu meklēšana', phase2: 'Rezonanses kalibrēšana', error: 'Lapai neizdevās ielādēt tekstus.', retry: 'Mēģināt vēlreiz',
+      title: 'Piedalīties pētījumā'},
+    ru: {lang: 'Язык', phase1: 'Поиск сигналов', phase2: 'Калибровка резонанса', error: 'Страница не смогла загрузить тексты.', retry: 'Попробовать ещё раз',
+      title: 'Участие в исследовании'}
+  };
+
+  'use strict';
+  var DATA_URL = 'https://script.google.com/macros/s/AKfycbwFpcSa0P3ZeaCv4buF37IGu3103luG7b7xjF5LoSfDrEjxjTEiICeUvJi9A-wVCS7j/exec';
+  var LANG = window.LANG, EMBED = window.EMBEDDED;
+  var STILL = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // the pages of the project: their addresses on deviniska.com and here
+  var D = 'https://deviniska.com';
+  var PAGES = {
+    grmzk1:  {en: D + '/grmzk-1',         lv: D + '/lv/grmzk-1',        ru: D + '/ru/grmzk-1',        here: '/grmzk-1/'},
+    journal: {en: D + '/grmzk-1-journal', lv: D + '/lv/grmzk1-journal', ru: D + '/ru/grmzk1-journal', here: '/journal/'},
+    lab:     {en: D + '/grmzk1-lab',      lv: D + '/lv/grmzk1-lab',     ru: D + '/ru/grmzk1-lab',     here: '/lab/'},
+    atlas:   {en: D + '/grmzk-atlas',     lv: D + '/lv/grmzk-atlants',  ru: D + '/ru/grmzk-atlas',    here: '/'}
+  };
+  // inside deviniska.com a link leads the whole page away, not the frame
+  function to(a, page, lang){
+    lang = lang || LANG;
+    a.href = EMBED ? PAGES[page][lang] : PAGES[page].here + (lang === 'en' ? '' : '?lang=' + lang);
+    if (EMBED) a.target = '_top';
+    return a;
+  }
+  function t(k){ var d = I18N[LANG]; return d[k] != null ? d[k] : I18N.en[k]; }
+  function $(id){ return document.getElementById(id); }
+  function make(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function lines(s){ return String(s || '').split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean); }
+
+  $('lang').setAttribute('aria-label', t('lang'));
+  ['lv', 'en', 'ru'].forEach(function(l){
+    var a = to(make('a', '', l.toUpperCase()), PAGE, l);
+    a.hreflang = l; a.lang = l;
+    if (l === LANG) a.setAttribute('aria-current', 'true');
+    $('lang').appendChild(a);
+  });
+
+  // ---- the height for the Embed block: deviniska.com stretches the frame to it ----
+  if (EMBED && window.parent !== window) {
+    var last = 0;
+    var tell = function(){
+      var h = Math.ceil($('wrap').getBoundingClientRect().height);
+      if (h && h !== last) { last = h; window.parent.postMessage({grmzkHeight: h}, '*'); }
+    };
+    if (window.ResizeObserver) new ResizeObserver(tell).observe($('wrap')); else setInterval(tell, 400);
+    window.addEventListener('load', tell);
+  }
+
+  // ---- data: texts from the Pages tab of the sheet, photos from the folder "GRMZK-1 photos" ----
+  function load(){
+    $('error').hidden = true;
+    var dial = calibrate();
+    fetch(DATA_URL + '?view=journal' + (LANG !== 'en' ? '&lang=' + LANG : ''))
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){
+        if (!d || !d.pages) throw new Error('no texts');
+        var url = PAGE === 'lab' ? '' : ((d.photos || {})[PAGE] || [])[0];        // the take-part page has a drawing instead of a photo
+        picture(url, function(img){ dial.finish(function(){ show(d.pages, (d.photos || {})[PAGE] || [], img); $('wrap').classList.add('ready'); }); });
+      })
+      .catch(function(){
+        dial.stop();
+        $('error-text').textContent = t('error'); $('retry').textContent = t('retry'); $('error').hidden = false;
+      });
+  }
+  $('retry').addEventListener('click', load);
+  // a photo that does not come must not hold the page: after 5 seconds it opens without waiting
+  function picture(url, done){
+    if (!url) return done(null);
+    var img = new Image(), once = function(x){ if (done) { done(x); done = null; } };
+    img.referrerPolicy = 'no-referrer'; img.alt = '';
+    img.onload = function(){ once(img); }; img.onerror = function(){ once(null); };
+    img.src = url; setTimeout(function(){ once(img); }, 5000);
+  }
+
+  // The percentage is staged, not measured, as in the atlas: it slows down and closes to 100 once the data is in.
+  function calibrate(){
+    var arc = $('arc'), C = 100, MIN = 1600, FIN = 600, TAU = 2000;
+    var t0 = performance.now(), ready = null, finAt = null, from = 0, then = null, off = false, phase = 0;
+    arc.style.strokeDasharray = C;
+    function staged(ms){ return 95 * (1 - Math.exp(-ms / TAU)); }
+    function frame(now){
+      if (off) return;
+      var ms = now - t0, p;
+      if (ready !== null && finAt === null && ms >= Math.max(ready, MIN - FIN)) { finAt = ms; from = staged(ms); }
+      if (finAt !== null) { var k = Math.min(1, (ms - finAt) / FIN); p = from + (100 - from) * (1 - Math.pow(1 - k, 3)); } else p = staged(ms);
+      $('pct').textContent = Math.floor(p);
+      arc.style.strokeDashoffset = C * (1 - p / 100);
+      var ph = p < 50 ? 1 : 2;
+      if (ph !== phase) { phase = ph; $('phase').textContent = t('phase' + ph); }
+      if (finAt !== null && ms - finAt >= FIN) { off = true; then(); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return {finish: function(fn){ then = fn; ready = performance.now() - t0; }, stop: function(){ off = true; }};
+  }
+
+  document.title = 'GRMZK-1 — ' + t('title');
+  $('title').textContent = t('title');
+  to($('back'), 'grmzk1');
+
+  function show(p){
+    $('title').textContent = p['lab.title'] || t('title');
+    $('kicker').textContent = p['lab.kicker'] ? '· ' + p['lab.kicker'] + '\u00a0·' : '';
+    $('intro').textContent = p['lab.intro'] || '';
+    $('caption').textContent = p['lab.caption'] || ''; $('panel').setAttribute('aria-label', p['lab.caption'] || 'GRMZK-1');
+    var steps = [1, 2, 3, 4, 5].filter(function(n){ return p['lab.step' + n]; });
+    steps.forEach(function(n, i){
+      var k = 'lab.step' + n, state = !i ? 'sleeping' : i < steps.length - 1 ? 'awakening' : 'awakened';
+      var li = make('li', state), rail = make('span', 'rail'), step = make('div', 'step');
+      rail.appendChild(make('span', 'dot')); li.appendChild(rail); li.appendChild(step);
+      step.appendChild(make('h2', '', p[k]));
+      lines(p[k + '.text']).forEach(function(s){ step.appendChild(make('p', '', s)); });
+      if (n === 1) {                                                        // lab.order: the address of the shop or an e-mail; without it there is no button
+        if (p['lab.when']) step.appendChild(make('p', 'when', p['lab.when']));
+        if (p['lab.order'] && p['lab.order.text']) {
+          var b = make('a', 'btn', p['lab.order.text']); b.href = /^[^\s\/]+@[^\s\/]+$/.test(p['lab.order']) ? 'mailto:' + p['lab.order'] : p['lab.order'];
+          if (b.protocol === 'mailto:' || b.protocol === 'https:') { if (EMBED) b.target = '_top'; step.appendChild(b); }
+        }
+      }
+      $('steps').appendChild(li);
+    });
+    [['grmzk1', 'GRMZK-1'], ['journal', p['grmzk1.journal']], ['atlas', p['grmzk1.atlas']]].forEach(function(m){ if (m[1]) $('more').appendChild(to(make('a', '', m[1]), m[0])); });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
