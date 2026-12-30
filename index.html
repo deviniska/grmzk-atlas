@@ -13,6 +13,8 @@
 // with the title and intro from the Site tab of the sheet. Both speak three languages: ?lang=ru, ?lang=lv, English by default
 window.EMBEDDED = /[?&]embed(=|&|$)/.test(location.search);
 document.documentElement.className += window.EMBEDDED ? ' embed' : ' solo';
+// &nolang: the page around the frame has its own EN LV RU, the one inside hides
+if (/[?&]nolang(=|&|$)/.test(location.search)) document.documentElement.className += ' nolang';
 window.LANG = (/[?&]lang=(en|lv|ru)(&|$)/.exec(location.search) || [0, 'en'])[1];
 document.documentElement.lang = window.LANG;
 document.documentElement.setAttribute('data-mode', /[?&]mode=resonance(&|$)/.test(location.search) ? 'resonance' : 'archive');
@@ -905,6 +907,7 @@ html.embed .wrap{max-width:none;padding:0;display:flex;flex-direction:column;hei
 html.embed .screen{flex:1;min-height:0;display:flex;flex-direction:column}
 html.embed header,html.embed .intro{display:none}
 html.embed .controls{margin:4px 4px 12px}
+html.nolang .controls .lang{display:none}
 html.embed #map{flex:1;height:auto;min-height:300px}
 html.embed .cta{margin:14px 0 6px}
 

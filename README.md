@@ -15,6 +15,7 @@ The title, the small line under it, the intro and the meta description come from
 The web app sends them as `site` in the language asked for; an empty RU / LV cell falls back to EN, an empty EN cell or a missing tab keeps the text built into the page.
 Changes show within 10 minutes (the web app cache); `<web app URL>?fresh=1` shows them at once.
 Inside deviniska.com (`?embed`) the title and intro stay hidden; the switch EN LV RU leads to the deviniska.com page of that language.
+With `?embed&nolang` the switch hides too: the page on deviniska.com draws its own in the corner where it stands on every page of the site.
 
 ## How it works
 
